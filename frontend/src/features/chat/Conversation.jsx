@@ -1,0 +1,75 @@
+import { Link } from "react-router-dom";
+import Icon from "../../components/ui/Icon";
+import ProtectedContent from "../content/ProtectedContent";
+import MarketFeed from "../market/MarketFeed";
+import Composer from "./Composer";
+import ConnectionBanner from "./ConnectionBanner";
+import MessageList from "./MessageList";
+
+export default function Conversation({
+  channel,
+  chat,
+  messages,
+  userId,
+  onDelete,
+  onAttach,
+  onOpenAttachment,
+  className = "",
+}) {
+  const isConnected = chat.status === "connected";
+  const showMarket = channel.id === "market-analysis";
+
+  const messageList = (
+    <MessageList
+      key={channel.id}
+      messages={messages}
+      loadStatus={chat.loadStatus}
+      userId={userId}
+      canDelete={isConnected}
+      onDelete={onDelete}
+      onRetry={chat.refresh}
+      onOpenAttachment={onOpenAttachment}
+    />
+  );
+
+  return (
+    <section
+      aria-labelledby="channel-name"
+      className={`min-h-0 min-w-0 flex-col ${className}`}
+    >
+      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-2 sm:px-4">
+        <Link
+          to="/home"
+          aria-label="Back to channels"
+          className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:text-fg md:hidden"
+        >
+          <Icon name="back" />
+        </Link>
+        <h2 id="channel-name" className="truncate font-semibold">
+          {channel.name}
+        </h2>
+      </header>
+
+      <ConnectionBanner status={chat.status} onReconnect={chat.reconnect} />
+
+      <div className={`flex min-h-0 flex-1 flex-col ${showMarket ? "xl:flex-row-reverse" : ""}`}>
+        {showMarket && <MarketFeed />}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1">
+            {channel.isProtected ? (
+              <ProtectedContent className="h-full">{messageList}</ProtectedContent>
+            ) : (
+              messageList
+            )}
+          </div>
+          <Composer
+            channelName={channel.name}
+            disabled={!isConnected}
+            onSend={chat.sendMessage}
+            onAttach={onAttach}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
