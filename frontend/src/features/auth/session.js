@@ -10,6 +10,7 @@ const OTP_EMAIL_KEY = "otpEmail";
  * @property {string} userId
  * @property {string} username
  * @property {"user" | "admin"} role
+ * @property {string} [email]  What was typed at login. The API doesn't return it
  */
 
 export const SessionContext = createContext(null);
@@ -25,6 +26,16 @@ function decodePayload(token) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+/** The email saved at login, if it belongs to this account. */
+function readEmail(username) {
+  try {
+    const user = JSON.parse(localStorage.getItem(USER_KEY));
+    return user?.username === username ? user.email : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Reads the stored session. This only decides what to show: the API verifies
  * the token on every request.
@@ -36,7 +47,7 @@ export function readSession() {
   try {
     const { userId, username, role, exp } = decodePayload(token);
     if (exp && exp * 1000 <= Date.now()) return null;
-    return { token, userId, username, role };
+    return { token, userId, username, role, email: readEmail(username) };
   } catch {
     return null;
   }
