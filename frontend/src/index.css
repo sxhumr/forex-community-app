@@ -18,6 +18,17 @@
   --color-warning: 122 74 0;
 }
 
+/* Motion and depth. src/app/motion.js has the timings JavaScript needs. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 340ms;
+  --motion-delay: 150ms; /* Loading states wait this long, so fast loads don't flash */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 1px 2px rgb(22 33 26 / 0.05);
+  --shadow-pop: 0 1px 3px rgb(22 33 26 / 0.08), 0 12px 32px rgb(22 33 26 / 0.14);
+}
+
 /* A soft green charcoal rather than near-black */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -32,6 +43,8 @@
   --color-accent-fg: 8 28 17;
   --color-danger: 255 146 142;
   --color-warning: 240 196 110;
+  --shadow-card: none;
+  --shadow-pop: 0 1px 3px rgb(8 14 10 / 0.4), 0 12px 32px rgb(8 14 10 / 0.5);
 }
 
 /* Layout sizes. src/app/keyboard.js updates the keyboard height. */
@@ -43,6 +56,47 @@
 @media (min-width: 768px) {
   :root {
     --nav-height: 0px; /* The nav is a side rail here */
+  }
+}
+
+/* Typed, so the browser can animate each edge of the gliding highlight */
+@property --glide-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --glide-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --glide-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --glide-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -100% 0;
   }
 }
 
@@ -72,6 +126,75 @@
 }
 
 @layer components {
+  /* Press feedback for anything tappable. Touch screens have no hover. */
+  .pressable {
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out),
+      opacity var(--motion-fast) var(--ease-out);
+  }
+
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Clipping moves the highlight without any layout work */
+  .glide {
+    --lead: var(--motion-base) var(--ease-out);
+    --trail: var(--motion-slow) var(--ease-out);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(
+      var(--glide-top) var(--glide-right) var(--glide-bottom) var(--glide-left) round
+        var(--glide-radius, 0.75rem)
+    );
+    transition:
+      --glide-left var(--trail),
+      --glide-top var(--trail),
+      --glide-right var(--lead),
+      --glide-bottom var(--lead);
+  }
+
+  .glide[data-motion="back"] {
+    transition:
+      --glide-left var(--lead),
+      --glide-top var(--lead),
+      --glide-right var(--trail),
+      --glide-bottom var(--trail);
+  }
+
+  .glide[data-motion="none"] {
+    transition: none;
+  }
+
+  .page-enter {
+    animation: page-in var(--motion-base) var(--ease-out);
+  }
+
+  .arrive {
+    animation: fade-in var(--motion-base) var(--ease-out);
+  }
+
+  .appear-late {
+    animation: fade-in var(--motion-fast) var(--ease-out) var(--motion-delay) backwards;
+  }
+
+  .skeleton {
+    @apply rounded-inner bg-fg/10;
+    background-image: linear-gradient(
+      90deg,
+      transparent 30%,
+      rgb(var(--color-surface) / 0.7) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    animation: shimmer 1.4s linear infinite;
+  }
+
   /* Light theme of the auth pages: striped line-printer paper */
   .auth-backdrop {
     @apply bg-bg;
@@ -88,14 +211,14 @@
   /* Lifts the page content above the keyboard, which already covers the nav */
   .above-keyboard {
     padding-bottom: max(0px, calc(var(--keyboard-height) - var(--nav-height)));
-    transition: padding-bottom 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: padding-bottom var(--motion-slow) var(--ease-out);
   }
 
   /* Gives a scrolling page room to bring even its last field to the middle. The
      room appears at once behind the keyboard, and closes gently with it. */
   .keyboard-spacer {
     height: 0;
-    transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: height var(--motion-slow) var(--ease-out);
   }
 
   :root[data-keyboard="open"] .keyboard-spacer {

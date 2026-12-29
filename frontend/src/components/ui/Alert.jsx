@@ -7,7 +7,7 @@ export default function Alert({ tone = "danger", children, className = "" }) {
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
-      className={`rounded-lg border px-3 py-2 text-sm ${TONES[tone]} ${className}`}
+      className={`rounded-control border px-3 py-2 text-sm ${TONES[tone]} ${className}`}
     >
       {children}
     </div>
