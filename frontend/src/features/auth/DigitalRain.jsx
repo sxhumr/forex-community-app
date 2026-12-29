@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useTheme } from "../../app/theme/theme";
+import { tokenColor, useTheme } from "../../app/theme/theme";
 import { createRain } from "./rain";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -20,8 +20,7 @@ export default function DigitalRain({ className = "" }) {
     const rain = createRain(canvas, { cell: small ? 22 : 20 });
     const frameTime = 1000 / (small ? 12 : 20);
 
-    const channels = getComputedStyle(document.documentElement).getPropertyValue("--color-accent");
-    const color = `rgb(${channels.trim().split(/\s+/).join(",")})`;
+    const color = tokenColor("accent");
     const strength = theme === "dark" ? 0.9 : 0.4;
 
     let frame = 0;

@@ -5,32 +5,33 @@
 /* Design tokens, as RGB channels so Tailwind can apply opacity. */
 :root {
   color-scheme: light;
-  --color-bg: 240 244 236;
-  --color-surface: 251 253 249;
-  --color-raised: 227 235 223;
-  --color-line: 203 215 199;
-  --color-control: 112 132 117;
-  --color-fg: 20 34 24;
-  --color-muted: 72 92 78;
-  --color-accent: 0 102 57;
-  --color-accent-fg: 255 255 255;
-  --color-danger: 170 28 36;
+  --color-bg: 243 246 243;
+  --color-surface: 254 255 254;
+  --color-raised: 232 239 233;
+  --color-line: 218 227 220;
+  --color-control: 116 135 122;
+  --color-fg: 22 33 26;
+  --color-muted: 80 97 86;
+  --color-accent: 0 112 64;
+  --color-accent-fg: 254 255 254;
+  --color-danger: 176 32 42;
   --color-warning: 122 74 0;
 }
 
+/* A soft green charcoal rather than near-black */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: 4 8 6;
-  --color-surface: 11 18 14;
-  --color-raised: 21 32 25;
-  --color-line: 38 56 45;
-  --color-control: 96 124 106;
-  --color-fg: 218 235 224;
-  --color-muted: 142 170 152;
-  --color-accent: 43 224 130;
-  --color-accent-fg: 2 20 10;
-  --color-danger: 255 130 130;
-  --color-warning: 240 190 90;
+  --color-bg: 22 29 25;
+  --color-surface: 31 40 35;
+  --color-raised: 44 56 49;
+  --color-line: 56 70 62;
+  --color-control: 122 146 131;
+  --color-fg: 230 239 233;
+  --color-muted: 165 184 172;
+  --color-accent: 88 214 148;
+  --color-accent-fg: 8 28 17;
+  --color-danger: 255 146 142;
+  --color-warning: 240 196 110;
 }
 
 @layer base {

@@ -14,7 +14,7 @@ export default function LoginPage() {
 
   const { submit, error, loading } = useSubmit(async () => {
     saveSession(await login({ email, password }));
-    navigate("/home");
+    navigate("/dashboard");
   }, "Couldn't log in. Check your connection and try again.");
 
   return (
@@ -24,7 +24,7 @@ export default function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link to="/" className="font-medium text-accent underline underline-offset-4">
+          <Link to="/register" className="font-medium text-accent underline underline-offset-4">
             Create an account
           </Link>
         </>
