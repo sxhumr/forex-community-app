@@ -1,10 +1,17 @@
 import { Navigate, Outlet } from "react-router-dom";
-import StateMessage from "../../components/ui/StateMessage";
+import { SkeletonLayer } from "../../components/ui/Skeleton";
+import MembersSkeleton from "../members/MembersSkeleton";
 import { useAccess } from "./access";
 
 /** Hides admin pages from everyone else. The API enforces it. */
 export default function RequireAdmin() {
   const { status, isAdmin } = useAccess();
-  if (status === "loading") return <StateMessage title="Loading…" />;
+  if (status === "loading") {
+    return (
+      <SkeletonLayer isLoading label="members" className="min-h-0 flex-1 overflow-hidden">
+        <MembersSkeleton />
+      </SkeletonLayer>
+    );
+  }
   return isAdmin ? <Outlet /> : <Navigate to="/dashboard" replace />;
 }

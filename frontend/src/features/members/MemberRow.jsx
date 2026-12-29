@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button";
+import Avatar from "../account/Avatar";
 
 const GRANTS = [1, 3, 12];
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
@@ -14,25 +15,28 @@ function accessLabel({ role, paidUntil }) {
 
 /** @param {{ member: import("./membersApi").Member, onGrant: (months: number) => Promise<void> }} props */
 export default function MemberRow({ member, onGrant }) {
-  const [saving, setSaving] = useState(false);
+  const [savingMonths, setSavingMonths] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const isPaid = member.paidUntil && new Date(member.paidUntil) > new Date();
 
   const grant = async (months) => {
-    setSaving(true);
+    setSavingMonths(months);
     setConfirming(false);
     await onGrant(months);
-    setSaving(false);
+    setSavingMonths(null);
   };
 
   return (
     <li className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center">
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{member.username}</p>
-        <p className="truncate text-sm text-muted">{member.email}</p>
-        <p className={`mt-1 text-sm ${isPaid || member.role === "admin" ? "text-accent" : "text-muted"}`}>
-          {accessLabel(member)}
-        </p>
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <Avatar name={member.username} className="h-10 w-10" />
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{member.username}</p>
+          <p className="truncate text-sm text-muted">{member.email}</p>
+          <p className={`mt-1 text-sm ${isPaid || member.role === "admin" ? "text-accent" : "text-muted"}`}>
+            {accessLabel(member)}
+          </p>
+        </div>
       </div>
       {member.role !== "admin" && (
         <div role="group" aria-label={`Access for ${member.username}`} className="flex flex-wrap gap-2">
@@ -41,7 +45,9 @@ export default function MemberRow({ member, onGrant }) {
               key={months}
               variant="secondary"
               size="sm"
-              disabled={saving}
+              disabled={savingMonths !== null}
+              isBusy={savingMonths === months}
+              busyLabel="Saving"
               onClick={() => grant(months)}
               aria-label={`Add ${monthsLabel(months)} for ${member.username}`}
             >
@@ -52,7 +58,9 @@ export default function MemberRow({ member, onGrant }) {
             <Button
               variant="danger"
               size="sm"
-              disabled={saving}
+              disabled={savingMonths !== null}
+              isBusy={savingMonths === 0}
+              busyLabel="Removing"
               onClick={() => (confirming ? grant(0) : setConfirming(true))}
               onBlur={() => setConfirming(false)}
             >
