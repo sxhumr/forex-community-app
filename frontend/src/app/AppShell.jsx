@@ -49,7 +49,7 @@ export default function AppShell() {
       <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         <nav
           aria-label="Main"
-          className="flex shrink-0 gap-1 border-t border-line bg-surface p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:w-24 md:flex-col md:border-r md:border-t-0"
+          className="flex h-[var(--nav-height)] shrink-0 gap-1 border-t border-line bg-surface p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:h-auto md:w-24 md:flex-col md:border-r md:border-t-0"
         >
           {NAV_ITEMS.map(({ to, label, icon }) => (
             <NavLink key={to} to={to} className={navLinkClass}>
@@ -59,7 +59,7 @@ export default function AppShell() {
           ))}
         </nav>
 
-        <main id="main" tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none">
+        <main id="main" tabIndex={-1} className="above-keyboard flex min-h-0 min-w-0 flex-1 flex-col outline-none">
           <Suspense fallback={<StateMessage title="Loading…" />}>
             <Outlet />
           </Suspense>

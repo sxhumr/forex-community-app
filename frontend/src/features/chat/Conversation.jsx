@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "../../components/ui/Icon";
 import ProtectedContent from "../content/ProtectedContent";
+import Watermark from "../content/Watermark";
 import Watchlist from "../market/Watchlist";
 import Composer from "./Composer";
 import ConnectionBanner from "./ConnectionBanner";
@@ -63,7 +64,10 @@ export default function Conversation({
             {channel.isProtected ? (
               <ProtectedContent className="h-full">{messageList}</ProtectedContent>
             ) : (
-              messageList
+              <div className="relative h-full overflow-hidden">
+                {messageList}
+                <Watermark />
+              </div>
             )}
           </div>
           <Composer

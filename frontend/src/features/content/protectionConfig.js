@@ -19,8 +19,9 @@ export const DEFAULT_TRIGGERS = {
   hiddenTab: true,
 };
 
-const CAPTURE_SHORTCUT_CODES = ["Digit3", "Digit4", "Digit5", "KeyS"];
-
+/**
+ * Windows and macOS capture shortcuts start with Win+Shift or Cmd+Shift, and
+ * the system often keeps the last key to itself. So those two keys are enough.
+ */
 export const isCaptureKey = (event) =>
-  event.key === "PrintScreen" ||
-  (event.metaKey && event.shiftKey && CAPTURE_SHORTCUT_CODES.includes(event.code));
+  event.key === "PrintScreen" || (event.metaKey && event.shiftKey);

@@ -7,7 +7,11 @@ Real protection is the API deciding who can load a file. **None of that exists y
 ## In the front end
 
 - `ProtectedContent` blanks its children on a capture key, window blur or hidden tab. Set `triggers` to change which apply. It also blocks casual copying and hides content in print.
-- `Watermark` repeats the username, user ID and time. PDF pages also have it drawn into the canvas.
+- What the blanking catches, at best:
+  - **Windows and macOS shortcuts:** blanks when Win+Shift or Cmd+Shift is held. A fast capture can still win.
+  - **PrintScreen:** only if the system passes the key to the browser, and often only after the capture. Many Linux desktops never pass it.
+  - **Phones:** nothing. The browser isn't told about screenshots. Blocking them needs a native app (`FLAG_SECURE` on Android) or DRM video.
+- `Watermark` repeats the username, user ID and time. Every chat channel has it, protected or not. PDF pages also have it drawn into the canvas.
 - `PdfViewer` draws pages to canvas, with no download, print or share controls. The browser still receives the whole PDF, so a determined user can save it.
 - Canvas pages have no text layer, so **screen readers can't read them**. Offer those students another format.
 - Protected channels are set by `isProtected` in `features/chat/channels.js`.
