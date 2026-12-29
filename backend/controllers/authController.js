@@ -4,6 +4,7 @@ import crypto from "crypto"; // Use crypto instead of Math.random()
 import User from "../models/user.js";
 import { sendOtp } from "../utils/sendOTP.js";
 import { isOtpEnabled } from "../utils/otp.js";
+import { hasPaidAccess, isAdmin } from "../utils/rooms.js";
 
 // Helper to generate secure 6-digit OTP
 const generateOtp = () => crypto.randomInt(100000, 999999).toString();
@@ -95,4 +96,15 @@ export const login = async (req, res) => {
     console.error("LOGIN ERROR:", err);
     return res.status(500).json({ message: "Login failed" });
   }
+};
+
+/** The current account, read from the database so new access shows straight away. */
+export const getMe = (req, res) => {
+  const { username, paidUntil } = req.account;
+  res.json({
+    username,
+    isAdmin: isAdmin(req.account),
+    hasPaidAccess: hasPaidAccess(req.account),
+    paidUntil: paidUntil ?? null,
+  });
 };
