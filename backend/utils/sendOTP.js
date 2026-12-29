@@ -1,8 +1,9 @@
 import nodemailer from "nodemailer";
+import { isOtpEnabled } from "./otp.js";
 
 const { OTP_EMAIL, OTP_EMAIL_PASS } = process.env;
 
-if (!OTP_EMAIL || !OTP_EMAIL_PASS) {
+if (isOtpEnabled() && (!OTP_EMAIL || !OTP_EMAIL_PASS)) {
   console.warn(
     "⚠️ Gmail SMTP is not configured. Set OTP_EMAIL and OTP_EMAIL_PASS in your environment variables."
   );

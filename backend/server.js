@@ -1,7 +1,7 @@
+import "dotenv/config"; // Must stay first so other modules see the .env values
 import express from "express";
 import http from "http";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
 import cors from "cors";
 import { Server } from "socket.io";
 import helmet from "helmet"; // Added for security
@@ -10,8 +10,6 @@ import marketRoutes from "./routes/marketRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import { setupSocket } from "./socket/socket.js";
-
-dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
@@ -33,8 +31,7 @@ const allowedOrigins = [
 
 const corsOrigin = (origin, callback) => {
   if (!origin) return callback(null, true);
-  const isAllowed = allowedOrigins.includes(origin) || /^https:\/\/.*\.vercel\.app$/.test(origin);
-  if (isAllowed) return callback(null, true);
+  if (allowedOrigins.includes(origin)) return callback(null, true);
   return callback(new Error("Not allowed by CORS"));
 };
 
@@ -80,3 +77,6 @@ const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
+
+// Vercel serves HTTP and WebSocket traffic through the exported server
+export default server;

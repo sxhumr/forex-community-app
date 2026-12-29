@@ -28,6 +28,7 @@ export default function Home() {
   const [newMessage, setNewMessage] = useState("");
   const [activeRoom, setActiveRoom] = useState("general-chat");
   const [isUploading, setIsUploading] = useState(false);
+  const [connectionCount, setConnectionCount] = useState(0);
 
   const token = localStorage.getItem("token");
 
@@ -56,10 +57,13 @@ export default function Home() {
 
     const socket = io(SOCKET_URL, {
       auth: { token },
-      transports: ["polling"],
+      transports: ["websocket"], // Vercel doesn't support Socket.IO's polling transport
     });
 
     socketRef.current = socket;
+
+    // Reload history on every (re)connect to pick up messages missed while offline
+    socket.on("connect", () => setConnectionCount((count) => count + 1));
 
     socket.on("newMessage", (message) => {
       setMessages((prev) => ({
@@ -89,7 +93,7 @@ export default function Home() {
       }
     };
     loadMessages();
-  }, [activeRoom]);
+  }, [activeRoom, connectionCount]);
 
   /* SEND MESSAGE */
   const handleSend = () => {

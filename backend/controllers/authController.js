@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto"; // Use crypto instead of Math.random()
 import User from "../models/user.js";
 import { sendOtp } from "../utils/sendOTP.js";
+import { isOtpEnabled } from "../utils/otp.js";
 
 // Helper to generate secure 6-digit OTP
 const generateOtp = () => crypto.randomInt(100000, 999999).toString();
@@ -16,6 +17,12 @@ export const register = async (req, res) => {
     if (existing) return res.status(400).json({ message: "User already exists" });
 
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    if (!isOtpEnabled()) {
+      await User.create({ username, email, password: hashedPassword, isVerified: true });
+      return res.status(201).json({ message: "Account created", requiresOtp: false });
+    }
+
     const otp = generateOtp(); // Secure generation
     const hashedOtp = await bcrypt.hash(otp, 10);
 
@@ -29,7 +36,7 @@ export const register = async (req, res) => {
     });
 
     await sendOtp(email, otp);
-    return res.status(201).json({ message: "OTP sent to email" });
+    return res.status(201).json({ message: "OTP sent to email", requiresOtp: true });
   } catch (err) {
     console.error("REGISTER ERROR:", err);
     return res.status(500).json({ message: "Registration failed" });
@@ -68,7 +75,7 @@ export const login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
-    if (!user.isVerified) return res.status(403).json({ message: "Please verify your account" });
+    if (isOtpEnabled() && !user.isVerified) return res.status(403).json({ message: "Please verify your account" });
 
     const token = jwt.sign(
       { userId: user._id, username: user.username, role: user.role },

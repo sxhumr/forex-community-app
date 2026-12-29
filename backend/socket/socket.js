@@ -1,6 +1,16 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 import Message from "../models/message.js";
+import { isOtpEnabled } from "../utils/otp.js";
+
+const VALID_ROOMS = [
+  "general-chat",
+  "market-analysis",
+  "private-team-updates",
+  "live-signals",
+  "one-on-one-request",
+  "full-trading-course",
+];
 
 export const setupSocket = (io) => {
   /* =========================
@@ -14,7 +24,7 @@ export const setupSocket = (io) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const user = await User.findById(decoded.userId).select("_id username role isVerified").lean();
 
-      if (!user || !user.isVerified) return next(new Error("User unauthorized"));
+      if (!user || (isOtpEnabled() && !user.isVerified)) return next(new Error("User unauthorized"));
 
       socket.user = user;
       next();
@@ -29,14 +39,14 @@ export const setupSocket = (io) => {
   io.on("connection", (socket) => {
     console.log(`🟢 ${socket.user.username} connected`);
 
-    // Join a specific room based on query
-    const room = socket.handshake.query.room || "general-chat";
-    socket.join(room);
+    // The client shows every room, so each user gets live updates for all of them
+    socket.join(VALID_ROOMS);
 
     /* 📩 SEND MESSAGE (URL ONLY) */
     socket.on("sendMessage", async ({ text, room, mediaUrl }) => {
       try {
         // Validate payload
+        if (!VALID_ROOMS.includes(room)) return;
         const safeText = typeof text === "string" ? text.trim() : "";
         if (!safeText && !mediaUrl) return;
 
@@ -66,7 +76,7 @@ export const setupSocket = (io) => {
         await Message.findByIdAndDelete(id);
         
         // Notify only the room
-        io.to(message.room).emit("messageDeleted", { _id: id });
+        io.to(message.room).emit("messageDeleted", { _id: id, room: message.room });
       } catch (err) {
         console.error("❌ Delete error:", err.message);
       }

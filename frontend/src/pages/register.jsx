@@ -27,11 +27,16 @@ export default function Register() {
 
     try {
       setLoading(true);
-      await api.post("/auth/register", {
+      const { data } = await api.post("/auth/register", {
         username: formData.username,
         email: formData.email,
         password: formData.password,
       });
+
+      if (!data.requiresOtp) {
+        navigate("/login");
+        return;
+      }
 
       localStorage.setItem("otpEmail", formData.email);
       navigate("/verify");
