@@ -5,6 +5,7 @@ import AppShell from "./AppShell";
 import RequireAuth from "./RequireAuth";
 import ThemeProvider from "./theme/ThemeProvider";
 
+const DashboardPage = lazy(() => import("../features/market/DashboardPage"));
 const RegisterPage = lazy(() => import("../features/auth/RegisterPage"));
 const VerifyPage = lazy(() => import("../features/auth/VerifyPage"));
 const LoginPage = lazy(() => import("../features/auth/LoginPage"));
@@ -17,11 +18,13 @@ export default function App() {
       <BrowserRouter>
         <Suspense fallback={<StateMessage title="Loading…" />}>
           <Routes>
-            <Route path="/" element={<RegisterPage />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="/verify" element={<VerifyPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route element={<RequireAuth />}>
               <Route element={<AppShell />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/home" element={<ChatPage />} />
                 <Route path="/library" element={<LibraryPage />} />
               </Route>

@@ -19,7 +19,7 @@ export default function VerifyPage() {
     navigate("/login");
   }, "Couldn't verify the code. Check your connection and try again.");
 
-  if (!email) return <Navigate to="/" replace />;
+  if (!email) return <Navigate to="/register" replace />;
 
   return (
     <AuthLayout

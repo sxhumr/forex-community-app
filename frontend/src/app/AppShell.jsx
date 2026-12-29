@@ -7,6 +7,7 @@ import { useSession } from "../features/auth/session";
 import ThemeToggle from "./theme/ThemeToggle";
 
 const NAV_ITEMS = [
+  { to: "/dashboard", label: "Dashboard", icon: "chart" },
   { to: "/home", label: "Chat", icon: "chat" },
   { to: "/library", label: "Library", icon: "library" },
 ];
@@ -48,7 +49,7 @@ export default function AppShell() {
       <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         <nav
           aria-label="Main"
-          className="flex shrink-0 gap-1 border-t border-line bg-surface p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:w-20 md:flex-col md:border-r md:border-t-0"
+          className="flex shrink-0 gap-1 border-t border-line bg-surface p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:w-24 md:flex-col md:border-r md:border-t-0"
         >
           {NAV_ITEMS.map(({ to, label, icon }) => (
             <NavLink key={to} to={to} className={navLinkClass}>

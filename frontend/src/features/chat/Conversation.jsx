@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "../../components/ui/Icon";
 import ProtectedContent from "../content/ProtectedContent";
-import MarketFeed from "../market/MarketFeed";
+import Watchlist from "../market/Watchlist";
 import Composer from "./Composer";
 import ConnectionBanner from "./ConnectionBanner";
 import MessageList from "./MessageList";
@@ -53,7 +53,11 @@ export default function Conversation({
       <ConnectionBanner status={chat.status} onReconnect={chat.reconnect} />
 
       <div className={`flex min-h-0 flex-1 flex-col ${showMarket ? "xl:flex-row-reverse" : ""}`}>
-        {showMarket && <MarketFeed />}
+        {showMarket && (
+          <aside className="max-h-48 shrink-0 overflow-y-auto border-b border-line bg-surface p-3 xl:max-h-none xl:w-80 xl:border-b-0 xl:border-l">
+            <Watchlist />
+          </aside>
+        )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
             {channel.isProtected ? (
