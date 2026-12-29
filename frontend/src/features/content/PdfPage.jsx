@@ -52,7 +52,7 @@ export default function PdfPage({ pdf, pageNumber, width }) {
           Couldn&apos;t show this page.
         </p>
       )}
-      <div ref={holderRef} hidden={failed} className="mx-auto w-fit" />
+      <div ref={holderRef} hidden={failed} className="concealable mx-auto w-fit" />
     </>
   );
 }

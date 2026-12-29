@@ -38,7 +38,7 @@ function MessageItem({ message, isOwn, canDelete, onDelete, onOpenAttachment }) 
             </button>
           )}
         </header>
-        {text && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>}
+        {text && <p className="concealable whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>}
         {attachment && <MessageAttachment attachment={attachment} onOpen={onOpenAttachment} />}
       </article>
     </li>

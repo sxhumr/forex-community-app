@@ -14,7 +14,7 @@ export default function MessageAttachment({ attachment, onOpen }) {
         alt={name}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="mt-2 max-h-80 max-w-full rounded-lg border border-line"
+        className="concealable mt-2 max-h-80 max-w-full rounded-lg border border-line"
       />
     );
   }

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Icon from "../../components/ui/Icon";
+import HoldToView from "../content/HoldToView";
 import ProtectedContent from "../content/ProtectedContent";
 import Watermark from "../content/Watermark";
 import Watchlist from "../market/Watchlist";
@@ -62,7 +63,9 @@ export default function Conversation({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
             {channel.isProtected ? (
-              <ProtectedContent className="h-full">{messageList}</ProtectedContent>
+              <ProtectedContent className="h-full">
+                {channel.holdToView ? <HoldToView>{messageList}</HoldToView> : messageList}
+              </ProtectedContent>
             ) : (
               <div className="relative h-full overflow-hidden">
                 {messageList}

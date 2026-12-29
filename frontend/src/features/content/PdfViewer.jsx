@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button";
 import Icon from "../../components/ui/Icon";
 import StateMessage from "../../components/ui/StateMessage";
+import HoldToView from "./HoldToView";
 import PdfPage from "./PdfPage";
 import { usePdf } from "./usePdf";
 
@@ -46,28 +47,32 @@ export default function PdfViewer({ file }) {
 
   return (
     <div className="flex h-full flex-col" onKeyDown={handleKeyDown}>
-      <div
-        ref={areaRef}
-        tabIndex={0}
-        role="region"
-        aria-label="Document page"
-        className="min-h-0 flex-1 overflow-auto bg-raised p-3 -outline-offset-2"
-      >
-        {status === "loading" && <StateMessage title="Opening document…" />}
-        {status === "error" && (
-          <StateMessage
-            tone="error"
-            title="Couldn't open this document"
-            action={
-              <Button variant="secondary" onClick={retry}>
-                Try again
-              </Button>
-            }
+      <div className="min-h-0 flex-1">
+        <HoldToView>
+          <div
+            ref={areaRef}
+            tabIndex={0}
+            role="region"
+            aria-label="Document page"
+            className="h-full overflow-auto bg-raised p-3 -outline-offset-2"
           >
-            Your access may have expired, or the connection dropped.
-          </StateMessage>
-        )}
-        {pdf && pageWidth > 0 && <PdfPage pdf={pdf} pageNumber={pageNumber} width={pageWidth} />}
+            {status === "loading" && <StateMessage title="Opening document…" />}
+            {status === "error" && (
+              <StateMessage
+                tone="error"
+                title="Couldn't open this document"
+                action={
+                  <Button variant="secondary" onClick={retry}>
+                    Try again
+                  </Button>
+                }
+              >
+                Your access may have expired, or the connection dropped.
+              </StateMessage>
+            )}
+            {pdf && pageWidth > 0 && <PdfPage pdf={pdf} pageNumber={pageNumber} width={pageWidth} />}
+          </div>
+        </HoldToView>
       </div>
 
       {pdf && (
