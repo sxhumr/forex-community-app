@@ -7,7 +7,7 @@ export const MOCK_MESSAGES = [
     room: "full-trading-course",
     authorId: "mock-educator",
     authorName: "Educator",
-    text: "Start with this lesson, then post your questions here.",
+    text: "Start with this lesson, then ask your questions in General chat.",
     createdAt: "2026-01-05T08:00:00.000Z",
     attachment: { kind: "pdf", name: "Candlesticks and risk basics.pdf", fileId: "mock-candles" },
     isMock: true,

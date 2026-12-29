@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Icon from "../../components/ui/Icon";
+import MembersOnly from "../access/MembersOnly";
 import HoldToView from "../content/HoldToView";
 import ProtectedContent from "../content/ProtectedContent";
 import Watermark from "../content/Watermark";
@@ -12,6 +13,8 @@ export default function Conversation({
   channel,
   chat,
   messages,
+  isLocked,
+  canPost,
   userId,
   onDelete,
   onAttach,
@@ -62,7 +65,9 @@ export default function Conversation({
         )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
-            {channel.isProtected ? (
+            {isLocked ? (
+              <MembersOnly />
+            ) : channel.isPaid ? (
               <ProtectedContent className="h-full">
                 {channel.holdToView ? <HoldToView>{messageList}</HoldToView> : messageList}
               </ProtectedContent>
@@ -73,12 +78,19 @@ export default function Conversation({
               </div>
             )}
           </div>
-          <Composer
-            channelName={channel.name}
-            disabled={!isConnected}
-            onSend={chat.sendMessage}
-            onAttach={onAttach}
-          />
+          {!isLocked && canPost && (
+            <Composer
+              channelName={channel.name}
+              disabled={!isConnected}
+              onSend={chat.sendMessage}
+              onAttach={onAttach}
+            />
+          )}
+          {!isLocked && !canPost && (
+            <p className="shrink-0 border-t border-line bg-surface px-4 py-3 text-center text-sm text-muted">
+              Only admins can post in this channel.
+            </p>
+          )}
         </div>
       </div>
     </section>

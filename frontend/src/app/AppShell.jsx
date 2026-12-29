@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import Button from "../components/ui/Button";
 import Icon from "../components/ui/Icon";
 import StateMessage from "../components/ui/StateMessage";
+import { useAccess } from "../features/access/access";
 import { useSession } from "../features/auth/session";
 import ThemeToggle from "./theme/ThemeToggle";
 
@@ -11,6 +12,7 @@ const NAV_ITEMS = [
   { to: "/home", label: "Chat", icon: "chat" },
   { to: "/library", label: "Library", icon: "library" },
 ];
+const ADMIN_NAV_ITEMS = [...NAV_ITEMS, { to: "/members", label: "Members", icon: "members" }];
 
 const navLinkClass = ({ isActive }) =>
   `flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-xs font-medium md:min-h-14 md:flex-none ${
@@ -23,6 +25,7 @@ const navLinkClass = ({ isActive }) =>
  */
 export default function AppShell() {
   const { session, signOut } = useSession();
+  const { isAdmin } = useAccess();
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -51,7 +54,7 @@ export default function AppShell() {
           aria-label="Main"
           className="flex h-[var(--nav-height)] shrink-0 gap-1 border-t border-line bg-surface p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:h-auto md:w-24 md:flex-col md:border-r md:border-t-0"
         >
-          {NAV_ITEMS.map(({ to, label, icon }) => (
+          {(isAdmin ? ADMIN_NAV_ITEMS : NAV_ITEMS).map(({ to, label, icon }) => (
             <NavLink key={to} to={to} className={navLinkClass}>
               <Icon name={icon} />
               {label}
