@@ -34,6 +34,18 @@
   --color-warning: 240 196 110;
 }
 
+/* Layout sizes. src/app/keyboard.js updates the keyboard height. */
+:root {
+  --keyboard-height: 0px;
+  --nav-height: calc(3.875rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nav-height: 0px; /* The nav is a side rail here */
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -71,6 +83,24 @@
       rgb(var(--color-accent) / 0.07) 0 2rem,
       transparent 2rem 4rem
     );
+  }
+
+  /* Lifts the page content above the keyboard, which already covers the nav */
+  .above-keyboard {
+    padding-bottom: max(0px, calc(var(--keyboard-height) - var(--nav-height)));
+    transition: padding-bottom 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Gives a scrolling page room to bring even its last field to the middle. The
+     room appears at once behind the keyboard, and closes gently with it. */
+  .keyboard-spacer {
+    height: 0;
+    transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :root[data-keyboard="open"] .keyboard-spacer {
+    height: calc(var(--keyboard-height) + 50dvh);
+    transition: none;
   }
 
   .protected-content {

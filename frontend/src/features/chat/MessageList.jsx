@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import Button from "../../components/ui/Button";
 import StateMessage from "../../components/ui/StateMessage";
 import MessageItem from "./MessageItem";
@@ -26,6 +26,16 @@ export default function MessageList({
       element.scrollTop = element.scrollHeight;
     }
   }, [lastMessage, userId]);
+
+  // Keep the newest message in view while the keyboard opens and closes
+  useEffect(() => {
+    const element = scrollRef.current;
+    const observer = new ResizeObserver(() => {
+      if (followRef.current) element.scrollTop = element.scrollHeight;
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const handleScroll = ({ currentTarget: el }) => {
     followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM;
