@@ -9,6 +9,7 @@ import { createContext, useContext } from "react";
  * @property {boolean} isAdmin
  * @property {boolean} hasPaidAccess  Always true for admins
  * @property {string | null} paidUntil  ISO 8601. May be in the past
+ * @property {boolean} isRefreshing
  * @property {() => void} refresh
  */
 

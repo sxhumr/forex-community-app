@@ -22,7 +22,7 @@ export default function AuthLayout({ title, description, error, children, footer
         <main className="relative flex flex-col border-t border-accent/40 bg-surface px-5 py-6 sm:px-10 lg:justify-center lg:border-l lg:border-t-0 lg:px-12">
           <div className="mx-auto w-full max-w-sm">
             <div className="mb-6 flex items-start justify-between gap-4">
-              <h1 className="font-mono text-2xl font-semibold">
+              <h1 className="font-mono text-2xl font-bold sm:text-3xl">
                 <span aria-hidden="true" className="text-accent">
                   &gt;{" "}
                 </span>

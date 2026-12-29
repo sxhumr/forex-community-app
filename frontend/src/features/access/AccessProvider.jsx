@@ -8,7 +8,11 @@ const UNKNOWN = { status: "loading", isAdmin: false, hasPaidAccess: false, paidU
 export default function AccessProvider({ children }) {
   const [access, setAccess] = useState(UNKNOWN);
   const [attempt, setAttempt] = useState(0);
-  const refresh = useCallback(() => setAttempt((count) => count + 1), []);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const refresh = useCallback(() => {
+    setIsRefreshing(true);
+    setAttempt((count) => count + 1);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -20,7 +24,8 @@ export default function AccessProvider({ children }) {
         setAccess((current) =>
           current.status === "ready" ? current : { ...current, status: "error" }
         );
-      });
+      })
+      .finally(() => !controller.signal.aborted && setIsRefreshing(false));
     return () => controller.abort();
   }, [attempt]);
 
@@ -30,7 +35,7 @@ export default function AccessProvider({ children }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [refresh]);
 
-  const value = useMemo(() => ({ ...access, refresh }), [access, refresh]);
+  const value = useMemo(() => ({ ...access, isRefreshing, refresh }), [access, isRefreshing, refresh]);
 
   return <AccessContext.Provider value={value}>{children}</AccessContext.Provider>;
 }

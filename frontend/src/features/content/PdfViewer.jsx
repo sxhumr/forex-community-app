@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button";
 import Icon from "../../components/ui/Icon";
+import Spinner from "../../components/ui/Spinner";
 import StateMessage from "../../components/ui/StateMessage";
 import HoldToView from "./HoldToView";
 import PdfPage from "./PdfPage";
@@ -56,7 +57,11 @@ export default function PdfViewer({ file }) {
             aria-label="Document page"
             className="h-full overflow-auto bg-raised p-3 -outline-offset-2"
           >
-            {status === "loading" && <StateMessage title="Opening document…" />}
+            {status === "loading" && (
+              <div className="grid h-full place-items-center text-muted">
+                <Spinner label="Opening document" showLabel className="h-6 w-6" />
+              </div>
+            )}
             {status === "error" && (
               <StateMessage
                 tone="error"

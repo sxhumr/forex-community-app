@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
+import Spinner from "../../components/ui/Spinner";
 
 export default function ConnectionBanner({ status, onReconnect }) {
   if (status === "connected" || status === "connecting") return null;
@@ -8,7 +9,12 @@ export default function ConnectionBanner({ status, onReconnect }) {
   return (
     <Alert tone="warning" className="m-2 flex flex-wrap items-center gap-x-3 gap-y-1">
       {status === "reconnecting" ? (
-        "Reconnecting… You can send messages again once you're back online."
+        <>
+          <Spinner label="Reconnecting" className="h-4 w-4" />
+          <span className="flex-1">
+            Reconnecting… You can send messages again once you&apos;re back online.
+          </span>
+        </>
       ) : (
         <>
           <span className="flex-1">Live chat refused the connection.</span>

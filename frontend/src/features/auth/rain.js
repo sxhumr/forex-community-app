@@ -1,7 +1,7 @@
 const GLYPHS = "0123456789$€£¥₿₣₹+-%<>=/|".split("");
 
 const random = (min, max) => min + Math.random() * (max - min);
-const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+export const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
 function createColumn(rows) {
   const length = Math.round(random(6, 20));
