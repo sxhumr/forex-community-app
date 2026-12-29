@@ -20,12 +20,25 @@ Set these in `.env.local` (git-ignored) or in Vercel:
 
 ## Structure
 
-- `src/app`: routes, app shell, auth guard and theme
+- `src/app`: routes, app shell, page transitions, auth guard and theme
 - `src/components/ui`: shared components
-- `src/features`: `auth`, `chat`, `content` and `market`, each with its own UI and data code
+- `src/features`: `access`, `account`, `auth`, `chat`, `content`, `market`, `members` and `settings`, each with its own UI and data code
 - `src/services`: HTTP client, chat transport and config
 - `src/mocks`: sample data for features the API doesn't have yet
 
 Colours are design tokens in `src/index.css`. Tailwind's own palette is off, so components can only use tokens.
+
+## Motion and loading
+
+- Durations and easings are tokens in `src/index.css`. `src/app/motion.js` has the ones JavaScript needs. Reduced motion turns them off.
+- `GlideHighlight` marks the active item in a list or group of tabs.
+- `Handoff` shows a skeleton while content loads, then fades to it. `Spinner` and `Button isBusy` cover actions. All wait 150 ms, so fast loads don't flash.
+- The page animation runs when the path changes, not the query string. Keep it that way, or switching channels will drop the chat connection.
+
+## Settings without a back end
+
+`src/features/settings/settingsMock.js` holds the notification and chat preferences. They are marked "Coming soon", nothing reads them and they reset on refresh. Display name, password and active sessions also need API support.
+
+The API doesn't return the email address, so the app remembers the one typed at login until sign out.
 
 See `../docs` for realtime, content protection and Vercel notes.
