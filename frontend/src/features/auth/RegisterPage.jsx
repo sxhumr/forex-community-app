@@ -65,8 +65,8 @@ export default function RegisterPage() {
             {...field}
           />
         ))}
-        <Button type="submit" disabled={loading} className="w-full font-mono">
-          {loading ? "Creating account…" : "Create account"}
+        <Button type="submit" isBusy={loading} busyLabel="Creating account" className="w-full font-mono">
+          Create account
         </Button>
       </form>
     </AuthLayout>

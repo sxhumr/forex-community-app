@@ -46,8 +46,8 @@ export default function VerifyPage() {
           onChange={(e) => setOtp(e.target.value)}
           className="text-center font-mono tracking-[0.4em]"
         />
-        <Button type="submit" disabled={loading} className="w-full font-mono">
-          {loading ? "Verifying…" : "Verify"}
+        <Button type="submit" isBusy={loading} busyLabel="Verifying" className="w-full font-mono">
+          Verify
         </Button>
       </form>
     </AuthLayout>

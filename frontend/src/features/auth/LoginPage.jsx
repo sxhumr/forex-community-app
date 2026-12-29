@@ -4,16 +4,20 @@ import Button from "../../components/ui/Button";
 import TextField from "../../components/ui/TextField";
 import AuthLayout from "./AuthLayout";
 import { login } from "./authApi";
+import { useLoginTransition } from "./loginTransition";
 import { saveSession } from "./session";
 import { useSubmit } from "./useSubmit";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const playTransition = useLoginTransition();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const { submit, error, loading } = useSubmit(async () => {
-    saveSession(await login({ email, password }));
+    const { token, user } = await login({ email, password });
+    saveSession({ token, user: { ...user, email: email.trim() } });
+    playTransition();
     navigate("/dashboard");
   }, "Couldn't log in. Check your connection and try again.");
 
@@ -47,8 +51,8 @@ export default function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <Button type="submit" disabled={loading} className="w-full font-mono">
-          {loading ? "Logging in…" : "Log in"}
+        <Button type="submit" isBusy={loading} busyLabel="Logging in" className="w-full font-mono">
+          Log in
         </Button>
       </form>
     </AuthLayout>
