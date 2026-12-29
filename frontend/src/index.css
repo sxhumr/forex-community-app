@@ -1,3 +1,98 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Design tokens, as RGB channels so Tailwind can apply opacity. */
+:root {
+  color-scheme: light;
+  --color-bg: 240 244 236;
+  --color-surface: 251 253 249;
+  --color-raised: 227 235 223;
+  --color-line: 203 215 199;
+  --color-control: 112 132 117;
+  --color-fg: 20 34 24;
+  --color-muted: 72 92 78;
+  --color-accent: 0 102 57;
+  --color-accent-fg: 255 255 255;
+  --color-danger: 170 28 36;
+  --color-warning: 122 74 0;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: 4 8 6;
+  --color-surface: 11 18 14;
+  --color-raised: 21 32 25;
+  --color-line: 38 56 45;
+  --color-control: 96 124 106;
+  --color-fg: 218 235 224;
+  --color-muted: 142 170 152;
+  --color-accent: 43 224 130;
+  --color-accent-fg: 2 20 10;
+  --color-danger: 255 130 130;
+  --color-warning: 240 190 90;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+
+  /* 16px stops iOS zooming in when a field gets focus */
+  input,
+  textarea,
+  select {
+    font-size: 1rem;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-fg;
+  }
+}
+
+@layer components {
+  /* Light theme of the auth pages: striped line-printer paper */
+  .auth-backdrop {
+    @apply bg-bg;
+  }
+
+  :root:not([data-theme="dark"]) .auth-backdrop {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(var(--color-accent) / 0.07) 0 2rem,
+      transparent 2rem 4rem
+    );
+  }
+
+  .protected-content {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/* Deterrent only: keeps protected material out of ordinary printouts. */
+@media print {
+  .protected-content {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
