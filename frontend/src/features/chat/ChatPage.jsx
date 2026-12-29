@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import StateMessage from "../../components/ui/StateMessage";
+import { useAccess } from "../access/access";
 import { useSession } from "../auth/session";
 import ContentDialog from "../content/ContentDialog";
 import ChannelList from "./ChannelList";
@@ -8,17 +10,26 @@ import { DEFAULT_CHANNEL, findChannel } from "./channels";
 import { useChat } from "./useChat";
 import { useMockMessages } from "./useMockMessages";
 
+/** Starts over when access changes, so the API can add or remove live channels. */
+export default function ChatPage() {
+  const { status, hasPaidAccess } = useAccess();
+  if (status === "loading") return <StateMessage title="Loading chat…" />;
+  return <Chat key={String(hasPaidAccess)} />;
+}
+
 /**
  * The open channel lives in the URL (/home?channel=live-signals). On phones,
  * /home alone shows the channel list, so the browser's back button works.
  */
-export default function ChatPage() {
+function Chat() {
+  const { hasPaidAccess, isAdmin } = useAccess();
   const { session } = useSession();
   const [searchParams] = useSearchParams();
   const selected = findChannel(searchParams.get("channel"));
   const channel = selected ?? DEFAULT_CHANNEL;
+  const isLocked = Boolean(channel.isPaid) && !hasPaidAccess;
 
-  const chat = useChat(session.token, channel.id);
+  const chat = useChat(session.token, channel.id, { isLocked });
   const { mockMessages, attachMock, removeMock } = useMockMessages(session, channel.id);
   const [openFile, setOpenFile] = useState(null);
 
@@ -39,6 +50,8 @@ export default function ChatPage() {
         channel={channel}
         chat={chat}
         messages={messages}
+        isLocked={isLocked}
+        canPost={!channel.adminPosts || isAdmin}
         userId={session.userId}
         onDelete={handleDelete}
         onAttach={attachMock}

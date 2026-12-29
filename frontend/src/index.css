@@ -108,6 +108,16 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
+
+  /* Reveals gently, and hides at once when the finger lifts */
+  .hold-to-view .concealable {
+    transition: filter 140ms ease-out;
+  }
+
+  .hold-to-view[data-concealed] .concealable {
+    filter: blur(12px);
+    transition: none;
+  }
 }
 
 /* Deterrent only: keeps protected material out of ordinary printouts. */

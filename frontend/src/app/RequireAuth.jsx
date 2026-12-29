@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
+import AccessProvider from "../features/access/AccessProvider";
 import { SessionContext, clearSession, readSession } from "../features/auth/session";
 
 /** Guards the routes behind login and provides the session to them. */
@@ -22,7 +23,9 @@ export default function RequireAuth() {
 
   return (
     <SessionContext.Provider value={value}>
-      <Outlet />
+      <AccessProvider>
+        <Outlet />
+      </AccessProvider>
     </SessionContext.Provider>
   );
 }

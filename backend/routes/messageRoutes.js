@@ -2,26 +2,22 @@ import express from "express";
 import Message from "../models/message.js";
 // Assuming you have an auth middleware
 import { protectRoute } from "../middleware/authMiddleware.js"; 
+import { loadAccount } from "../middleware/accountMiddleware.js";
+import { canRead, isRoom } from "../utils/rooms.js";
 
 const router = express.Router();
 
-const VALID_ROOMS = [
-  "general-chat",
-  "market-analysis",
-  "private-team-updates",
-  "live-signals",
-  "one-on-one-request",
-  "full-trading-course",
-];
-
 // Added 'protectRoute' to ensure only logged-in users fetch messages
-router.get("/", protectRoute, async (req, res) => {
+router.get("/", protectRoute, loadAccount, async (req, res) => {
   try {
     const room = req.query.room;
     // Set a default limit of 50, or accept a user-provided limit
     const limit = parseInt(req.query.limit) || 50; 
     
-    const safeRoom = VALID_ROOMS.includes(room) ? room : "general-chat";
+    const safeRoom = isRoom(room) ? room : "general-chat";
+    if (!canRead(req.account, safeRoom)) {
+      return res.status(403).json({ message: "This channel is for paid members" });
+    }
 
     console.log(`📥 Fetching last ${limit} messages for: ${safeRoom}`);
 

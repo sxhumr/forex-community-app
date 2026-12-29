@@ -2,17 +2,23 @@ import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 import Message from "../models/message.js";
 import { isOtpEnabled } from "../utils/otp.js";
+import { ROOM_IDS, canPost, canRead } from "../utils/rooms.js";
 
-const VALID_ROOMS = [
-  "general-chat",
-  "market-analysis",
-  "private-team-updates",
-  "live-signals",
-  "one-on-one-request",
-  "full-trading-course",
-];
+// How often an open connection checks whether its user's access has changed
+const RECHECK_MS = 5 * 60_000;
 
-export const setupSocket = (io) => {
+const findAccount = (id) =>
+  User.findById(id).select("_id username role isVerified paidUntil").lean();
+
+/** Joins the rooms this user can read, and leaves the ones they no longer can. */
+function syncRooms(socket) {
+  for (const room of ROOM_IDS) {
+    if (canRead(socket.user, room)) socket.join(room);
+    else socket.leave(room);
+  }
+}
+
+export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
   /* =========================
      🔐 AUTH MIDDLEWARE
   ========================== */
@@ -22,7 +28,7 @@ export const setupSocket = (io) => {
       if (!token) return next(new Error("No token provided"));
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const user = await User.findById(decoded.userId).select("_id username role isVerified").lean();
+      const user = await findAccount(decoded.userId);
 
       if (!user || (isOtpEnabled() && !user.isVerified)) return next(new Error("User unauthorized"));
 
@@ -39,14 +45,26 @@ export const setupSocket = (io) => {
   io.on("connection", (socket) => {
     console.log(`🟢 ${socket.user.username} connected`);
 
-    // The client shows every room, so each user gets live updates for all of them
-    socket.join(VALID_ROOMS);
+    // Live updates for every room this user can read, not only the open one
+    syncRooms(socket);
+
+    const recheck = setInterval(async () => {
+      try {
+        const account = await findAccount(socket.user._id);
+        if (!account) return socket.disconnect(true);
+        socket.user = account;
+        syncRooms(socket);
+      } catch (err) {
+        console.error("❌ Access check error:", err.message);
+      }
+    }, recheckMs);
 
     /* 📩 SEND MESSAGE (URL ONLY) */
     socket.on("sendMessage", async ({ text, room, mediaUrl }) => {
       try {
         // Validate payload
-        if (!VALID_ROOMS.includes(room)) return;
+        const account = await findAccount(socket.user._id);
+        if (!account || !canPost(account, room)) return;
         const safeText = typeof text === "string" ? text.trim() : "";
         if (!safeText && !mediaUrl) return;
 
@@ -82,6 +100,9 @@ export const setupSocket = (io) => {
       }
     });
 
-    socket.on("disconnect", () => console.log(`🔴 ${socket.user.username} disconnected`));
+    socket.on("disconnect", () => {
+      clearInterval(recheck);
+      console.log(`🔴 ${socket.user.username} disconnected`);
+    });
   });
 };

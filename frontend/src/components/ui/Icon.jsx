@@ -17,6 +17,7 @@ import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 
 const ICONS = {
@@ -29,6 +30,7 @@ const ICONS = {
   library: BooksIcon,
   lock: LockIcon,
   logout: SignOutIcon,
+  members: UsersIcon,
   minus: MinusIcon,
   monitor: MonitorIcon,
   moon: MoonIcon,

@@ -6,6 +6,7 @@ import cors from "cors";
 import { Server } from "socket.io";
 import helmet from "helmet"; // Added for security
 import compression from "compression"; // Added for performance
+import adminRoutes from "./routes/adminRoutes.js";
 import marketRoutes from "./routes/marketRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
@@ -45,6 +46,7 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/market", marketRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.get("/", (req, res) => {
   res.send("Forex backend running 🚀");
