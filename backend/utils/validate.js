@@ -29,6 +29,16 @@ export function registrationError({ username, email, password }) {
 }
 
 /**
+ * An end date as the API sent it: ISO text, or null for none.
+ * @returns {Date | null | undefined} undefined when it isn't valid
+ */
+export function parseEndDate(value) {
+  if (value === null) return null;
+  const date = new Date(text(value));
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+/**
  * Media links are refused until the API can store uploads. An outside link
  * would load from a server we don't control.
  * @returns {{ room: string, text: string } | null} null when it can't be sent

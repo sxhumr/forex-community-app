@@ -10,7 +10,7 @@ import { errorMessage } from "../../services/http";
 import MemberRow from "./MemberRow";
 import MembersLayout from "./MembersLayout";
 import { MemberRowsSkeleton } from "./MembersSkeleton";
-import { fetchMembers, grantAccess } from "./membersApi";
+import { currentMember, fetchMembers, grantAccess } from "./membersApi";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -38,15 +38,19 @@ export default function MembersPage() {
     };
   }, [search, attempt]);
 
-  const grant = async (id, months) => {
+  const showMember = (updated) =>
+    setState((current) => ({
+      ...current,
+      members: current.members.map((member) => (member.id === updated.id ? updated : member)),
+    }));
+
+  const grant = async (member, months) => {
     setError("");
     try {
-      const updated = await grantAccess(id, months);
-      setState((current) => ({
-        ...current,
-        members: current.members.map((member) => (member.id === id ? updated : member)),
-      }));
+      showMember(await grantAccess(member, months));
     } catch (err) {
+      const current = currentMember(err);
+      if (current) showMember(current);
       setError(errorMessage(err, "Couldn't change access. Check your connection and try again."));
     }
   };
@@ -107,7 +111,7 @@ export default function MembersPage() {
                 <MemberRow
                   key={member.id}
                   member={member}
-                  onGrant={(months) => grant(member.id, months)}
+                  onGrant={(months) => grant(member, months)}
                 />
               ))}
             </ul>

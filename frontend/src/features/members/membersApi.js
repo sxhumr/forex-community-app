@@ -13,6 +13,14 @@ import http from "../../services/http";
 export const fetchMembers = (search, signal) =>
   http.get("/admin/members", { params: { search }, signal }).then((response) => response.data);
 
-/** Adds months of access, or removes it when months is 0. @returns {Promise<Member>} */
-export const grantAccess = (id, months) =>
-  http.patch(`/admin/members/${id}`, { months }).then((response) => response.data);
+/**
+ * Adds months of access, or removes it when months is 0. The API refuses with a
+ * 409 and the current member if their end date is no longer the one shown.
+ * @param {Member} member  As shown to the admin
+ * @returns {Promise<Member>}
+ */
+export const grantAccess = ({ id, paidUntil }, months) =>
+  http.patch(`/admin/members/${id}`, { months, paidUntil }).then((response) => response.data);
+
+/** The up-to-date member from a refused grant, if there is one. */
+export const currentMember = (error) => error.response?.data?.member;

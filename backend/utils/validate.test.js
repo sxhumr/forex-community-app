@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { networkOf } from "./attempts.js";
 import { createRateLimit } from "./rateLimit.js";
-import { MAX_MESSAGE_LENGTH, parseMessage, registrationError, textFields } from "./validate.js";
+import { MAX_MESSAGE_LENGTH, parseEndDate, parseMessage, registrationError, textFields } from "./validate.js";
 
 test("fields that are missing or not text become empty", () => {
   const empty = { email: "", password: "" };
@@ -38,6 +38,14 @@ test("only complete, short enough text messages are accepted", () => {
     { room: "a", text: "x", mediaUrl: "https://example.com/a.png" },
   ]) {
     assert.equal(parseMessage(payload), null);
+  }
+});
+
+test("end dates are ISO text or null", () => {
+  assert.equal(parseEndDate(null), null);
+  assert.equal(parseEndDate("2027-01-31T10:00:00.123Z").getTime(), Date.UTC(2027, 0, 31, 10, 0, 0, 123));
+  for (const value of [undefined, "", "soon", 5, {}, { $ne: null }]) {
+    assert.equal(parseEndDate(value), undefined);
   }
 });
 
