@@ -1,4 +1,5 @@
 import { memo, useEffect, useState } from "react";
+import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
 import Icon from "../../components/ui/Icon";
 import MessageAttachment from "./MessageAttachment";
@@ -22,7 +23,7 @@ function MessageItem({ message, isOwn, canDelete, onDelete, onOpenAttachment }) 
   return (
     <li className={`group flex ${isOwn ? "justify-end" : "justify-start"}`}>
       <article
-        className={`min-w-0 max-w-[min(90%,42rem)] rounded-2xl border px-3.5 py-2.5 ${
+        className={`min-w-0 max-w-[min(90%,42rem)] rounded-card border px-3.5 py-2.5 ${
           isOwn ? "border-accent/30 bg-accent/10" : "border-line bg-surface"
         }`}
       >
@@ -30,9 +31,7 @@ function MessageItem({ message, isOwn, canDelete, onDelete, onOpenAttachment }) 
           <span className="min-w-0 truncate font-semibold text-accent">
             {isOwn ? "You" : authorName}
           </span>
-          {isMock && (
-            <span className="rounded border border-warning/50 px-1.5 text-xs text-warning">Sample</span>
-          )}
+          {isMock && <Badge>Sample</Badge>}
           <time dateTime={createdAt} className="shrink-0 text-xs text-muted">
             {timeFormat.format(new Date(createdAt))}
           </time>

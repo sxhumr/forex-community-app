@@ -15,7 +15,7 @@ export const MessagesSkeleton = () => (
     {MESSAGES.map(({ width, height, isOwn }, index) => (
       <Skeleton
         key={index}
-        className={`max-w-[42rem] !rounded-2xl ${width} ${height} ${isOwn ? "ml-auto" : ""}`}
+        className={`max-w-[42rem] !rounded-card ${width} ${height} ${isOwn ? "ml-auto" : ""}`}
       />
     ))}
   </div>

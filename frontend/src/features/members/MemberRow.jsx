@@ -2,6 +2,7 @@ import { useState } from "react";
 import Button from "../../components/ui/Button";
 import Avatar from "../account/Avatar";
 
+// Must match GRANT_MONTHS in the API's utils/membership.js
 const GRANTS = [1, 3, 12];
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const monthsLabel = (months) => `${months} ${months === 1 ? "month" : "months"}`;

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import Button from "../../components/ui/Button";
+import LoadError from "../../components/ui/LoadError";
 import { SkeletonLayer } from "../../components/ui/Skeleton";
 import StateMessage from "../../components/ui/StateMessage";
 import { MessagesSkeleton } from "./ChatSkeleton";
@@ -70,17 +70,9 @@ export default function MessageList({
         )}
 
         {loadStatus === "error" && (
-          <StateMessage
-            tone="error"
-            title="Couldn't load messages"
-            action={
-              <Button variant="secondary" onClick={onRetry}>
-                Try again
-              </Button>
-            }
-          >
+          <LoadError title="Couldn't load messages" onRetry={onRetry}>
             Check your connection and try again.
-          </StateMessage>
+          </LoadError>
         )}
 
         {loadStatus === "ready" && messages.length === 0 && (
