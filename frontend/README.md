@@ -22,11 +22,12 @@ Set these in `.env.local` (git-ignored) or in Vercel:
 
 - `src/app`: routes, app shell, page transitions, auth guard and theme
 - `src/components/ui`: shared components
+- `src/hooks`: shared hooks. `useLoad` handles loading, errors and retries
 - `src/features`: `access`, `account`, `auth`, `chat`, `content`, `market`, `members` and `settings`, each with its own UI and data code
-- `src/services`: HTTP client, chat transport and config
+- `src/services`: HTTP client, stored login, chat transport and config
 - `src/mocks`: sample data for features the API doesn't have yet
 
-Colours are design tokens in `src/index.css`. Tailwind's own palette is off, so components can only use tokens.
+Colours are design tokens in `src/index.css`. Tailwind's own palette is off, so components can only use tokens. Corners are `rounded-card`, `rounded-control` or `rounded-inner`, and `rounded-full` for circles.
 
 ## Motion and loading
 

@@ -1,6 +1,6 @@
 import axios from "axios";
 import { API_URL } from "./config";
-import { clearSession, readToken } from "../features/auth/session";
+import { clearSession, readToken } from "./tokenStore";
 
 const http = axios.create({ baseURL: `${API_URL}/api`, timeout: 8000 });
 

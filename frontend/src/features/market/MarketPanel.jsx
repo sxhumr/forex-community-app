@@ -1,59 +1,22 @@
-import { lazy, Suspense, useState } from "react";
-import Button from "../../components/ui/Button";
+import { useState } from "react";
 import Card from "../../components/ui/Card";
+import Handoff from "../../components/ui/Handoff";
+import LoadError from "../../components/ui/LoadError";
 import SegmentedControl from "../../components/ui/SegmentedControl";
-import Handoff, { Skeleton } from "../../components/ui/Skeleton";
 import Spinner from "../../components/ui/Spinner";
-import StateMessage from "../../components/ui/StateMessage";
-import Change from "./Change";
 import { RANGES } from "./markets";
-import PriceTable from "./PriceTable";
-import { formatPrice, summarise } from "./series";
+import { FiguresSkeleton, HeadlineSkeleton, PlotSkeleton } from "./MarketSkeleton";
+import PriceFigures from "./PriceFigures";
+import PriceHeadline from "./PriceHeadline";
+import PricePlot from "./PricePlot";
+import { summarise } from "./series";
 import { usePriceSeries } from "./usePriceSeries";
-
-// Loads the chart library separately from the rest of the dashboard
-const PriceChart = lazy(() => import("./PriceChart"));
 
 const VIEWS = [
   { value: "line", label: "Line" },
   { value: "candles", label: "Candles" },
   { value: "table", label: "Table" },
 ];
-
-const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
-
-const PLOT_HEIGHT = "h-[18.75rem] sm:h-[22rem] 2xl:h-[26rem]";
-const PlotSkeleton = () => <Skeleton className={`!rounded-control ${PLOT_HEIGHT}`} />;
-
-const HeadlineSkeleton = () => (
-  <>
-    <Skeleton className="h-10 w-48 sm:h-12 sm:w-60" />
-    <Skeleton className="mt-1.5 h-5 w-32" />
-  </>
-);
-
-const FiguresSkeleton = () => (
-  <>
-    <div className="grid grid-cols-3 gap-4 border-t border-line pt-4">
-      {[0, 1, 2].map((key) => (
-        <div key={key} className="h-11 space-y-1.5">
-          <Skeleton className="h-4 w-12" />
-          <Skeleton className="h-5 w-20" />
-        </div>
-      ))}
-    </div>
-    <Skeleton className="mt-4 h-5 w-64 max-w-full" />
-  </>
-);
-
-function Plot({ view, ...props }) {
-  if (view === "table") return <PriceTable {...props} />;
-  return (
-    <Suspense fallback={<Handoff isLoading label="chart" skeleton={<PlotSkeleton />} />}>
-      <PriceChart type={view} {...props} />
-    </Suspense>
-  );
-}
 
 /** The dashboard's main card: one market over one range. */
 export default function MarketPanel({ market, range, onRangeChange }) {
@@ -83,13 +46,7 @@ export default function MarketPanel({ market, range, onRangeChange }) {
           >
             {summary && (
               <div className={dimmed}>
-                <p className="text-4xl font-bold tracking-tight sm:text-5xl">
-                  {formatPrice(summary.close, market.digits)}
-                </p>
-                <p className="mt-1 flex items-center gap-x-2">
-                  <Change percent={summary.changePercent} />
-                  <span className="text-sm text-muted">{range.description}</span>
-                </p>
+                <PriceHeadline summary={summary} digits={market.digits} period={range.description} />
               </div>
             )}
           </Handoff>
@@ -105,28 +62,15 @@ export default function MarketPanel({ market, range, onRangeChange }) {
         </div>
       </div>
 
-      <Handoff
-        isLoading={isFirstLoad}
-        label="chart"
-        skeleton={<PlotSkeleton />}
-        className="mt-4"
-      >
+      <Handoff isLoading={isFirstLoad} label="chart" skeleton={<PlotSkeleton />} className="mt-4">
         {status === "error" && (
-          <StateMessage
-            tone="error"
-            title="Couldn't load prices"
-            action={
-              <Button variant="secondary" onClick={retry}>
-                Try again
-              </Button>
-            }
-          >
+          <LoadError title="Couldn't load prices" onRetry={retry}>
             The price service may be busy. Wait a minute, then try again.
-          </StateMessage>
+          </LoadError>
         )}
         {series && (
           <div className={dimmed}>
-            <Plot
+            <PricePlot
               view={view}
               points={series.points}
               digits={market.digits}
@@ -145,26 +89,7 @@ export default function MarketPanel({ market, range, onRangeChange }) {
           className="mt-4 min-h-[8.25rem] sm:min-h-[7rem]"
         >
           {summary && (
-            <>
-              <dl className="grid grid-cols-3 gap-4 border-t border-line pt-4">
-                {[
-                  ["Open", summary.open],
-                  ["High", summary.high],
-                  ["Low", summary.low],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="text-sm text-muted">{label}</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {formatPrice(value, market.digits)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-4 text-sm text-muted">
-                Updated {timeFormat.format(new Date(series.fetchedAt))}. Prices are delayed and for
-                learning only.
-              </p>
-            </>
+            <PriceFigures summary={summary} digits={market.digits} fetchedAt={series.fetchedAt} />
           )}
         </Handoff>
       )}

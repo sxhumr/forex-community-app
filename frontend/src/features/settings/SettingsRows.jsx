@@ -1,12 +1,9 @@
+import Badge from "../../components/ui/Badge";
 import Icon from "../../components/ui/Icon";
 
 const rowClass = "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left sm:px-5";
 
-export const ComingSoon = () => (
-  <span className="shrink-0 rounded-md border border-warning/50 px-1.5 py-0.5 text-xs font-medium text-warning">
-    Coming soon
-  </span>
-);
+export const ComingSoon = () => <Badge>Coming soon</Badge>;
 
 function RowText({ label, hint }) {
   return (

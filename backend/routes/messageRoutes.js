@@ -6,7 +6,7 @@ import { canRead, isRoom } from "../utils/rooms.js";
 
 const router = express.Router();
 
-const MAX_MESSAGES = 50;
+const MAX_MESSAGES = 50; // Also HISTORY_LIMIT in the front end's chat/messageStore.js
 
 // Added 'protectRoute' to ensure only logged-in users fetch messages
 router.get("/", protectRoute, loadAccount, async (req, res) => {

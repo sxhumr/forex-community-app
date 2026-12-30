@@ -234,7 +234,7 @@
 
   /* Reveals gently, and hides at once when the finger lifts */
   .hold-to-view .concealable {
-    transition: filter 140ms ease-out;
+    transition: filter var(--motion-fast) var(--ease-out);
   }
 
   .hold-to-view[data-concealed] .concealable {

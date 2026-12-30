@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Alert from "../../components/ui/Alert";
-import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
-import Handoff from "../../components/ui/Skeleton";
+import Handoff from "../../components/ui/Handoff";
+import LoadError from "../../components/ui/LoadError";
 import Spinner from "../../components/ui/Spinner";
 import StateMessage from "../../components/ui/StateMessage";
 import TextField from "../../components/ui/TextField";
+import { useLoad } from "../../hooks/useLoad";
 import { errorMessage } from "../../services/http";
 import MemberRow from "./MemberRow";
 import MembersLayout from "./MembersLayout";
@@ -13,33 +14,20 @@ import { MemberRowsSkeleton } from "./MembersSkeleton";
 import { currentMember, fetchMembers, grantAccess } from "./membersApi";
 
 const SEARCH_DELAY_MS = 300;
+const NO_MEMBERS = { members: [], total: 0 };
 
 /** Admins search for a member here, then add or remove paid access. */
 export default function MembersPage() {
   const [search, setSearch] = useState("");
-  const [state, setState] = useState({ status: "loading", members: [], total: 0, search: "" });
-  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(
-      () =>
-        fetchMembers(search, controller.signal)
-          .then((data) => setState({ status: "ready", search, ...data }))
-          .catch(() => {
-            if (!controller.signal.aborted) setState({ status: "error", members: [], total: 0, search });
-          }),
-      search ? SEARCH_DELAY_MS : 0
-    );
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [search, attempt]);
+  const load = useCallback((signal) => fetchMembers(search, signal), [search]);
+  const { status, data, isUpdating, retry, updateData } = useLoad(load, {
+    delayMs: search ? SEARCH_DELAY_MS : 0,
+  });
+  const { members, total } = data ?? NO_MEMBERS;
 
   const showMember = (updated) =>
-    setState((current) => ({
+    updateData((current) => ({
       ...current,
       members: current.members.map((member) => (member.id === updated.id ? updated : member)),
     }));
@@ -55,13 +43,6 @@ export default function MembersPage() {
     }
   };
 
-  const { status, members, total } = state;
-  const isSearching = status !== "loading" && state.search !== search;
-  const retry = () => {
-    setState({ status: "loading", members: [], total: 0, search });
-    setAttempt((count) => count + 1);
-  };
-
   return (
     <MembersLayout>
       <TextField
@@ -71,7 +52,7 @@ export default function MembersPage() {
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         trailing={
-          isSearching && (
+          isUpdating && (
             <span className="grid w-11 place-items-center text-muted">
               <Spinner label="Searching" />
             </span>
@@ -86,24 +67,14 @@ export default function MembersPage() {
         skeleton={<MemberRowsSkeleton />}
         className="mt-4"
       >
-        {status === "error" && (
-          <StateMessage
-            tone="error"
-            title="Couldn't load members"
-            action={
-              <Button variant="secondary" onClick={retry}>
-                Try again
-              </Button>
-            }
-          />
-        )}
+        {status === "error" && <LoadError title="Couldn't load members" onRetry={retry} />}
         {status === "ready" && members.length === 0 && (
           <StateMessage title="No members found">Try another name or email.</StateMessage>
         )}
         {members.length > 0 && (
           <Card
             className={`px-4 transition-opacity duration-base sm:px-6 ${
-              isSearching ? "opacity-50 delay-loading" : ""
+              isUpdating ? "opacity-50 delay-loading" : ""
             }`}
           >
             <ul aria-label="Members" className="divide-y divide-line">

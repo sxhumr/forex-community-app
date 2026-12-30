@@ -7,7 +7,8 @@ import { createRateLimit } from "../utils/rateLimit.js";
 import { ROOM_IDS, canPost, canRead } from "../utils/rooms.js";
 import { parseMessage, textFields } from "../utils/validate.js";
 
-// How often an open connection checks whether its user's access has changed
+// How often an open connection checks whether its user's access has changed.
+// The front end's MembersLayout.jsx tells admins it can take this long.
 const RECHECK_MS = 5 * 60_000;
 
 // Per user, across all their connections to this copy of the API

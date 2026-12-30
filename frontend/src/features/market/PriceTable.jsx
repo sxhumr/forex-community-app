@@ -1,3 +1,4 @@
+import { PLOT_HEIGHT } from "./MarketSkeleton";
 import { formatPrice } from "./series";
 import { pointTimeFormatter } from "./time";
 
@@ -10,7 +11,7 @@ export default function PriceTable({ points, digits, isDaily, label }) {
       tabIndex={0}
       role="region"
       aria-label={label}
-      className="h-[18.75rem] overflow-auto sm:h-[22rem] 2xl:h-[26rem]"
+      className={`overflow-auto ${PLOT_HEIGHT}`}
     >
       <table className="w-full min-w-[30rem] text-sm tabular-nums">
         <thead className="sticky top-0 bg-surface text-muted">

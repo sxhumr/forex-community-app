@@ -23,14 +23,13 @@ Socket.IO runs on Vercel Functions over WebSocket. Source: [Vercel's WebSocket d
 
 ## Back-end steps
 
-1. **Merge the server export fix** (pull request #1).
-2. **Add the Redis adapter.** Until then, live messages only reach users on the sender's instance. Others see them after a refetch.
+1. **Add the Redis adapter.** Until then, live messages only reach users on the sender's instance. Others see them after a refetch.
    - Create a Redis database that supports TCP connections, and add `REDIS_URL` to the API project.
    - Install `@socket.io/redis-streams-adapter` or `@socket.io/redis-adapter`, and pass it to `new Server(server, { adapter })`.
    - Test with clients held on two different instances. One browser with two tabs proves nothing.
-3. **Fetch only what was missed.** Add `GET /api/messages?room=…&after=<message id>`. The API returns the newest 50, so a longer gap loses messages today.
-4. **Lower `maxPoolSize`.** Every instance opens its own pool of up to 50 MongoDB connections, and Atlas tiers cap the total.
-5. **Watch cost.** Open sockets keep a function instance running.
+2. **Fetch only what was missed.** Add `GET /api/messages?room=…&after=<message id>`. The API returns the newest 50, so a longer gap loses messages today.
+3. **Lower `maxPoolSize`.** Every instance opens its own pool of up to 50 MongoDB connections, and Atlas tiers cap the total.
+4. **Watch cost.** Open sockets keep a function instance running.
 
 ## If you change transport later
 
