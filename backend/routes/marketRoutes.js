@@ -1,6 +1,7 @@
 import express from "express";
 import axios from "axios";
 import NodeCache from "node-cache";
+import { createRateLimit } from "../utils/rateLimit.js";
 
 const router = express.Router();
 
@@ -28,8 +29,14 @@ const RANGES = {
 };
 
 const RETRY_AFTER_ERROR = MINUTE;
+const FAILED_FOR = 30; // Doesn't ask again for a series that just failed
+
+// Per running copy of the API. If several use up the plan together, Twelve Data
+// refuses, which is handled like any other failure.
+const upstreamLimit = createRateLimit({ max: 8, windowMs: MINUTE * 1000 });
 
 const fresh = new NodeCache();
+const failed = new NodeCache();
 const lastGood = new Map(); // Served when Twelve Data fails or the quota runs out
 const pending = new Map(); // Shares one upstream request between simultaneous callers
 
@@ -37,6 +44,7 @@ const toSeconds = (datetime) =>
   Date.parse(datetime.length > 10 ? `${datetime.replace(" ", "T")}Z` : datetime) / 1000;
 
 async function fetchSeries(symbol, { interval, outputsize, span }) {
+  if (!upstreamLimit.take("twelvedata")) throw new Error("Per-minute limit reached");
   const { data } = await axios.get("https://api.twelvedata.com/time_series", {
     params: { symbol, interval, outputsize, timezone: "UTC" },
     headers: { Authorization: `apikey ${process.env.FOREX_API_KEY}` },
@@ -61,6 +69,12 @@ function loadSeries(key, symbol, range) {
         fresh.set(key, series, range.ttl);
         lastGood.set(key, series);
         return series;
+      })
+      .catch((err) => {
+        // Axios errors carry the request headers, so only log the message
+        console.error(`Market data error for ${key}:`, err.response?.data?.message || err.message);
+        failed.set(key, true, FAILED_FOR);
+        throw err;
       })
       .finally(() => pending.delete(key));
     pending.set(key, request);
@@ -92,10 +106,9 @@ router.get("/pair", async (req, res) => {
   }
 
   try {
+    if (failed.has(key)) throw new Error("Failed a moment ago");
     return sendSeries(res, await loadSeries(key, SYMBOLS[symbolId], range), range.ttl);
-  } catch (err) {
-    // Axios errors carry the request headers, so only log the message
-    console.error(`Market data error for ${key}:`, err.response?.data?.message || err.message);
+  } catch {
     if (lastGood.has(key)) return sendSeries(res, lastGood.get(key), RETRY_AFTER_ERROR);
     res.set("Cache-Control", "no-store");
     return res.status(503).json({ message: "Prices aren't available right now" });
