@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "./motion";
+
 // Smaller changes are the browser's own toolbars showing or hiding
 const MIN_KEYBOARD_HEIGHT = 120;
 const TEXT_FIELD = "input:not([type=radio], [type=checkbox], [type=file]), textarea";
@@ -19,10 +21,9 @@ function centreFocusedField(viewport) {
   if (!field?.matches(TEXT_FIELD)) return;
   const { top, height } = field.getBoundingClientRect();
   const middle = viewport.offsetTop + viewport.height / 2;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({
     top: window.scrollY + top + height / 2 - middle,
-    behavior: reduceMotion ? "instant" : "smooth",
+    behavior: prefersReducedMotion() ? "instant" : "smooth",
   });
 }
 

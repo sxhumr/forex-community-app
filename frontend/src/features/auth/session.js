@@ -1,7 +1,6 @@
 import { createContext, useContext } from "react";
+import { readToken, readUser } from "../../services/tokenStore";
 
-const TOKEN_KEY = "token";
-const USER_KEY = "user";
 const OTP_EMAIL_KEY = "otpEmail";
 
 /**
@@ -18,8 +17,6 @@ export const SessionContext = createContext(null);
 /** @returns {{ session: Session, signOut: () => void }} */
 export const useSession = () => useContext(SessionContext);
 
-export const readToken = () => localStorage.getItem(TOKEN_KEY);
-
 function decodePayload(token) {
   const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
   const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
@@ -28,12 +25,8 @@ function decodePayload(token) {
 
 /** The email saved at login, if it belongs to this account. */
 function readEmail(username) {
-  try {
-    const user = JSON.parse(localStorage.getItem(USER_KEY));
-    return user?.username === username ? user.email : undefined;
-  } catch {
-    return undefined;
-  }
+  const user = readUser();
+  return user?.username === username ? user.email : undefined;
 }
 
 /**
@@ -51,16 +44,6 @@ export function readSession() {
   } catch {
     return null;
   }
-}
-
-export function saveSession({ token, user }) {
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-}
-
-export function clearSession() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
 }
 
 export const readOtpEmail = () => localStorage.getItem(OTP_EMAIL_KEY);

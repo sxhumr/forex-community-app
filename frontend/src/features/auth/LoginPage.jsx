@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import TextField from "../../components/ui/TextField";
+import { saveSession } from "../../services/tokenStore";
 import AuthLayout from "./AuthLayout";
 import { login } from "./authApi";
 import { useLoginTransition } from "./loginTransition";
-import { saveSession } from "./session";
 import { useSubmit } from "./useSubmit";
 
 export default function LoginPage() {
