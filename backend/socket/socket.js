@@ -13,6 +13,14 @@ const RECHECK_MS = 5 * 60_000;
 // Per user, across all their connections to this copy of the API
 const CHAT_LIMIT = { max: 10, windowMs: 10_000 };
 
+/** Mirrors HTTP: `status` is for code, `error` is shown to the user. */
+const REFUSALS = {
+  invalid: { status: 400, error: "This message can't be sent. Messages can have up to 4,000 characters." },
+  noAccess: { status: 403, error: "You don't have access to post in this channel." },
+  tooFast: { status: 429, error: "You're sending messages too quickly. Wait a few seconds, then try again." },
+  failed: { status: 500, error: "Couldn't send your message. Try again." },
+};
+
 const findAccount = (id) =>
   User.findById(id).select("_id username role isVerified paidUntil").lean();
 
@@ -32,19 +40,26 @@ export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
      🔐 AUTH MIDDLEWARE
   ========================== */
   io.use(async (socket, next) => {
+    let userId;
     try {
-      const token = socket.handshake.auth?.token;
-      if (!token) return next(new Error("No token provided"));
+      ({ userId } = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET));
+    } catch {
+      return next(new Error("Authentication failed"));
+    }
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const user = await findAccount(decoded.userId);
+    try {
+      const user = await findAccount(userId);
 
       if (!user || (isOtpEnabled() && !user.isVerified)) return next(new Error("User unauthorized"));
 
       socket.user = user;
       next();
     } catch (err) {
-      next(new Error("Authentication failed"));
+      console.error("❌ Socket sign-in error:", err.message);
+      // Not the user's fault, so the client keeps trying
+      const error = new Error("Temporarily unavailable");
+      error.data = { canRetry: true };
+      next(error);
     }
   });
 
@@ -69,14 +84,16 @@ export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
       }
     }, recheckMs);
 
-    /* 📩 SEND MESSAGE */
-    socket.on("sendMessage", async (payload) => {
+    /* 📩 SEND MESSAGE: replies with { saved } or { status, error } */
+    socket.on("sendMessage", async (payload, callback) => {
+      const reply = typeof callback === "function" ? callback : () => {};
       try {
         const message = parseMessage(payload);
-        if (!message || !sendLimit.take(userId)) return;
+        if (!message) return reply(REFUSALS.invalid);
+        if (!sendLimit.take(userId)) return reply(REFUSALS.tooFast);
 
         const account = await findAccount(socket.user._id);
-        if (!account || !canPost(account, message.room)) return;
+        if (!account || !canPost(account, message.room)) return reply(REFUSALS.noAccess);
 
         const saved = await Message.create({
           ...message,
@@ -85,8 +102,10 @@ export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
         });
 
         io.to(message.room).emit("newMessage", saved);
+        reply({ saved });
       } catch (err) {
         console.error("❌ Send message error:", err.message);
+        reply(REFUSALS.failed);
       }
     });
 

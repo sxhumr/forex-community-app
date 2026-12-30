@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "../../components/ui/Icon";
 
-export default function ConversationHeader({ name }) {
+export default function ConversationHeader({ name, note }) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-2 md:px-5">
       <Link
@@ -11,9 +11,12 @@ export default function ConversationHeader({ name }) {
       >
         <Icon name="back" />
       </Link>
-      <h2 id="channel-name" className="truncate text-lg font-bold">
-        {name}
-      </h2>
+      <div className="min-w-0">
+        <h2 id="channel-name" className={`truncate text-lg font-bold ${note ? "leading-tight" : ""}`}>
+          {name}
+        </h2>
+        {note && <p className="truncate text-sm leading-tight text-muted">{note}</p>}
+      </div>
     </header>
   );
 }

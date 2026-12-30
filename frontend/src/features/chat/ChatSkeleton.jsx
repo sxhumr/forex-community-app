@@ -24,7 +24,7 @@ export const MessagesSkeleton = () => (
 export function ConversationSkeleton({ channel, className = "" }) {
   return (
     <section className={`min-h-0 min-w-0 flex-col ${className}`}>
-      <ConversationHeader name={channel.name} />
+      <ConversationHeader name={channel.name} note={channel.note} />
       <div className="min-h-0 flex-1 overflow-hidden">
         <MessagesSkeleton />
       </div>

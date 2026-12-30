@@ -18,6 +18,8 @@ Socket.IO runs on Vercel Functions over WebSocket. Source: [Vercel's WebSocket d
 - `frontend/src/services/chatTransport.js` is the only file that uses Socket.IO.
 - It reconnects automatically and reports its status to the UI.
 - `useChat` fetches the open room again after every connection. `messageStore.js` merges the result without duplicates and drops messages deleted in the meantime.
+- `sendMessage` gets a reply with the saved message or a reason. If the connection drops before the reply, `pendingMessage.js` confirms the message from the history fetched afterwards.
+- If the API can't reach its database, it refuses the connection with `canRetry`, and the client tries again every few seconds.
 
 ## Back-end steps
 
@@ -27,10 +29,8 @@ Socket.IO runs on Vercel Functions over WebSocket. Source: [Vercel's WebSocket d
    - Install `@socket.io/redis-streams-adapter` or `@socket.io/redis-adapter`, and pass it to `new Server(server, { adapter })`.
    - Test with clients held on two different instances. One browser with two tabs proves nothing.
 3. **Fetch only what was missed.** Add `GET /api/messages?room=…&after=<message id>`. The API returns the newest 50, so a longer gap loses messages today.
-4. **Acknowledge sends.** Have `sendMessage` call back with the saved message or an error. Failures are silent now. Include a client-generated ID so a retry can't post twice.
-5. **Check payloads.** `sendMessage` and `deleteMessage` destructure their argument outside `try`, so an empty payload causes an unhandled rejection.
-6. **Lower `maxPoolSize`.** Every instance opens its own pool of up to 50 MongoDB connections, and Atlas tiers cap the total.
-7. **Watch cost.** Open sockets keep a function instance running.
+4. **Lower `maxPoolSize`.** Every instance opens its own pool of up to 50 MongoDB connections, and Atlas tiers cap the total.
+5. **Watch cost.** Open sockets keep a function instance running.
 
 ## If you change transport later
 

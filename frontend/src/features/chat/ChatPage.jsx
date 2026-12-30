@@ -7,14 +7,15 @@ import ChatLayout from "./ChatLayout";
 import { ConversationSkeleton } from "./ChatSkeleton";
 import Conversation from "./Conversation";
 import { useChat } from "./useChat";
+import { useDrafts } from "./useDrafts";
 import { useMockMessages } from "./useMockMessages";
 
-function ChatRoom({ channel, className }) {
-  const { hasPaidAccess, isAdmin } = useAccess();
+function ChatRoom({ channel, draft, onDraftChange, className }) {
+  const { hasPaidAccess, isAdmin, refresh } = useAccess();
   const { session } = useSession();
   const isLocked = Boolean(channel.isPaid) && !hasPaidAccess;
 
-  const chat = useChat(session, channel.id, { isLocked });
+  const chat = useChat(session, channel.id, { isLocked, onRefused: refresh });
   const { mockMessages, attachMock, removeMock } = useMockMessages(session, channel.id);
   const [openFile, setOpenFile] = useState(null);
 
@@ -33,9 +34,11 @@ function ChatRoom({ channel, className }) {
         channel={channel}
         chat={chat}
         messages={messages}
-        isLocked={isLocked}
+        isLocked={isLocked || chat.loadStatus === "refused"}
         canPost={!channel.adminPosts || isAdmin}
         userId={session.userId}
+        draft={draft}
+        onDraftChange={onDraftChange}
         onDelete={handleDelete}
         onAttach={attachMock}
         onOpenAttachment={setOpenFile}
@@ -46,9 +49,13 @@ function ChatRoom({ channel, className }) {
   );
 }
 
-/** The room starts over when access changes, so the API can add or remove live channels. */
+/**
+ * The room starts over when access changes, so the API can add or remove live
+ * channels, and messages from a locked channel are gone. Drafts are kept.
+ */
 export default function ChatPage() {
   const { status, hasPaidAccess } = useAccess();
+  const { getDraft, updateDraft } = useDrafts();
 
   return (
     <ChatLayout>
@@ -58,7 +65,13 @@ export default function ChatPage() {
             <ConversationSkeleton channel={channel} className={`h-full ${className}`} />
           </SkeletonLayer>
         ) : (
-          <ChatRoom key={String(hasPaidAccess)} channel={channel} className={className} />
+          <ChatRoom
+            key={String(hasPaidAccess)}
+            channel={channel}
+            draft={getDraft(channel.id)}
+            onDraftChange={(update) => updateDraft(channel.id, update)}
+            className={className}
+          />
         )
       }
     </ChatLayout>
