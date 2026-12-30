@@ -16,6 +16,9 @@
  * @property {boolean} [isMock]
  */
 
+/** The API refuses anything longer. See its utils/validate.js. */
+export const MAX_MESSAGE_LENGTH = 4000;
+
 const IMAGE = /\.(png|jpe?g|gif|webp|avif)$/i;
 const PDF = /\.pdf$/i;
 

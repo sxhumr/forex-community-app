@@ -7,10 +7,19 @@ import { register } from "./authApi";
 import { saveOtpEmail } from "./session";
 import { useSubmit } from "./useSubmit";
 
+const MIN_PASSWORD_LENGTH = 8; // The API enforces this in utils/validate.js
+
 const FIELDS = [
   { name: "username", label: "Username", type: "text", autoComplete: "username" },
   { name: "email", label: "Email", type: "email", autoComplete: "email" },
-  { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
+  {
+    name: "password",
+    label: "Password",
+    type: "password",
+    autoComplete: "new-password",
+    minLength: MIN_PASSWORD_LENGTH,
+    hint: `At least ${MIN_PASSWORD_LENGTH} characters`,
+  },
   {
     name: "confirmPassword",
     label: "Confirm password",
