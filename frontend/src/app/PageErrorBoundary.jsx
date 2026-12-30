@@ -13,17 +13,19 @@ export default class PageErrorBoundary extends Component {
   render() {
     if (!this.state.hasError) return this.props.children;
     return (
-      <StateMessage
-        tone="error"
-        title="Couldn't open this page"
-        action={
-          <Button variant="secondary" onClick={() => window.location.reload()}>
-            Reload
-          </Button>
-        }
-      >
-        Check your connection, then reload.
-      </StateMessage>
+      <div className={this.props.className}>
+        <StateMessage
+          tone="error"
+          title="Couldn't open this page"
+          action={
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              Reload
+            </Button>
+          }
+        >
+          Check your connection, then reload.
+        </StateMessage>
+      </div>
     );
   }
 }
