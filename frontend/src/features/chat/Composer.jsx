@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import Icon from "../../components/ui/Icon";
+import { MAX_MESSAGE_LENGTH } from "./message";
 
 const ACCEPTED_FILES = "image/jpeg,image/png,application/pdf";
 
@@ -71,6 +72,7 @@ export default function Composer({ channelName, disabled, onSend, onAttach }) {
         </Button>
         <textarea
           rows={1}
+          maxLength={MAX_MESSAGE_LENGTH}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}

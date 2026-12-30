@@ -12,8 +12,16 @@ import authRoutes from "./routes/authRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import { setupSocket } from "./socket/socket.js";
 
+const MAX_REQUEST_BYTES = 100_000; // Plenty for the longest message or form
+
 const app = express();
 const server = http.createServer(app);
+
+// Vercel puts the visitor's address in X-Forwarded-For. Elsewhere anyone could fake it.
+if (process.env.VERCEL) app.set("trust proxy", 1);
+
+// Treats objects inside a query as values, so a request can't add query operators
+mongoose.set("sanitizeFilter", true);
 
 // 1. Security & Performance Middleware
 app.use(helmet()); // Protects against common web vulnerabilities
@@ -39,9 +47,7 @@ const corsOrigin = (origin, callback) => {
 app.use(cors({ origin: corsOrigin, credentials: true }));
 
 // 2. Optimized Body Parsers
-// Increased limit to 10MB to allow for larger JSON payloads (e.g., text/small meta-data)
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(express.json({ limit: MAX_REQUEST_BYTES }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
@@ -58,7 +64,8 @@ const io = new Server(server, {
     methods: ["GET", "POST"],
     credentials: true,
   },
-  transports: ["websocket", "polling"], 
+  transports: ["websocket", "polling"],
+  maxHttpBufferSize: MAX_REQUEST_BYTES,
 });
 
 setupSocket(io);

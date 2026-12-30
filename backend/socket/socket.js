@@ -1,11 +1,17 @@
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import User from "../models/user.js";
 import Message from "../models/message.js";
 import { isOtpEnabled } from "../utils/otp.js";
+import { createRateLimit } from "../utils/rateLimit.js";
 import { ROOM_IDS, canPost, canRead } from "../utils/rooms.js";
+import { parseMessage, textFields } from "../utils/validate.js";
 
 // How often an open connection checks whether its user's access has changed
 const RECHECK_MS = 5 * 60_000;
+
+// Per user, across all their connections to this copy of the API
+const CHAT_LIMIT = { max: 10, windowMs: 10_000 };
 
 const findAccount = (id) =>
   User.findById(id).select("_id username role isVerified paidUntil").lean();
@@ -19,6 +25,9 @@ function syncRooms(socket) {
 }
 
 export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
+  const sendLimit = createRateLimit(CHAT_LIMIT);
+  const deleteLimit = createRateLimit(CHAT_LIMIT);
+
   /* =========================
      🔐 AUTH MIDDLEWARE
   ========================== */
@@ -43,6 +52,7 @@ export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
      🔌 CONNECTION
   ========================== */
   io.on("connection", (socket) => {
+    const userId = socket.user._id.toString();
     console.log(`🟢 ${socket.user.username} connected`);
 
     // Live updates for every room this user can read, not only the open one
@@ -59,37 +69,35 @@ export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
       }
     }, recheckMs);
 
-    /* 📩 SEND MESSAGE (URL ONLY) */
-    socket.on("sendMessage", async ({ text, room, mediaUrl }) => {
+    /* 📩 SEND MESSAGE */
+    socket.on("sendMessage", async (payload) => {
       try {
-        // Validate payload
+        const message = parseMessage(payload);
+        if (!message || !sendLimit.take(userId)) return;
+
         const account = await findAccount(socket.user._id);
-        if (!account || !canPost(account, room)) return;
-        const safeText = typeof text === "string" ? text.trim() : "";
-        if (!safeText && !mediaUrl) return;
+        if (!account || !canPost(account, message.room)) return;
 
         const saved = await Message.create({
-          text: safeText,
-          room,
+          ...message,
           username: socket.user.username,
           user: socket.user._id,
-          mediaUrl: mediaUrl || null, // We save only the link!
         });
 
-        // OPTIMIZED: Use 'to(room)' instead of 'emit' to all
-        // Only users in the room receive the update
-        io.to(room).emit("newMessage", saved);
-        
+        io.to(message.room).emit("newMessage", saved);
       } catch (err) {
         console.error("❌ Send message error:", err.message);
       }
     });
 
     /* 🗑 DELETE MESSAGE */
-    socket.on("deleteMessage", async ({ id }) => {
+    socket.on("deleteMessage", async (payload) => {
       try {
+        const { id } = textFields(payload, ["id"]);
+        if (!mongoose.isValidObjectId(id) || !deleteLimit.take(userId)) return;
+
         const message = await Message.findById(id);
-        if (!message || message.user.toString() !== socket.user._id.toString()) return;
+        if (!message || message.user?.toString() !== userId) return;
 
         await Message.findByIdAndDelete(id);
         
@@ -102,6 +110,8 @@ export const setupSocket = (io, { recheckMs = RECHECK_MS } = {}) => {
 
     socket.on("disconnect", () => {
       clearInterval(recheck);
+      sendLimit.prune();
+      deleteLimit.prune();
       console.log(`🔴 ${socket.user.username} disconnected`);
     });
   });
