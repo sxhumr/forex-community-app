@@ -1,4 +1,4 @@
-/** Number of messages the API returns per room. */
+/** Must match MAX_MESSAGES in the API's routes/messageRoutes.js. */
 export const HISTORY_LIMIT = 50;
 
 /**

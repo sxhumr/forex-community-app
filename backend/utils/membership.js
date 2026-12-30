@@ -1,4 +1,4 @@
-/** Lengths an admin can grant, in months. 0 removes access. */
+/** Lengths an admin can grant, in months. 0 removes access. Also in the front end's MemberRow.jsx. */
 export const GRANT_MONTHS = [0, 1, 3, 12];
 
 function addMonths(date, months) {
