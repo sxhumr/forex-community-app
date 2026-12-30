@@ -1,6 +1,7 @@
 import Button from "../../components/ui/Button";
 import StateMessage from "../../components/ui/StateMessage";
 import { useAccess } from "./access";
+import AccessCheckFailed from "./AccessCheckFailed";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
@@ -8,21 +9,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 export default function MembersOnly() {
   const { status, paidUntil, isRefreshing, refresh } = useAccess();
 
-  if (status === "error") {
-    return (
-      <StateMessage
-        tone="error"
-        title="Couldn't check your access"
-        action={
-          <Button variant="secondary" isBusy={isRefreshing} busyLabel="Checking" onClick={refresh}>
-            Try again
-          </Button>
-        }
-      >
-        Check your connection and try again.
-      </StateMessage>
-    );
-  }
+  if (status === "error") return <AccessCheckFailed />;
 
   return (
     <div className="grid h-full place-items-center overflow-y-auto">

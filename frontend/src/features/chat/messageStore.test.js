@@ -22,7 +22,19 @@ test("a refetch drops messages deleted while offline", () => {
 });
 
 test("a refetch keeps a live message that arrived mid-request", () => {
-  assert.deepEqual(ids(mergeHistory([at(1), at(9)], [at(1), at(2)])), ["m1", "m2", "m9"]);
+  assert.deepEqual(ids(mergeHistory([at(1), at(9)], [at(1), at(2)], ["m9"])), ["m1", "m2", "m9"]);
+});
+
+test("the newest message, or every message, can be deleted while offline", () => {
+  let state = messageReducer(initialState, { type: "received", room, message: at(1) });
+  state = messageReducer(state, { type: "received", room, message: at(2) });
+  state = messageReducer(state, { type: "load", room });
+  state = messageReducer(state, { type: "loaded", room, messages: [at(1)] });
+  assert.deepEqual(ids(selectRoom(state, room).messages), ["m1"]);
+  state = messageReducer(state, { type: "load", room });
+  state = messageReducer(state, { type: "received", room, message: at(3) });
+  state = messageReducer(state, { type: "loaded", room, messages: [] });
+  assert.deepEqual(ids(selectRoom(state, room).messages), ["m3"]);
 });
 
 test("a full page of history keeps older messages", () => {
@@ -47,6 +59,16 @@ test("a failed refresh keeps loaded messages on screen", () => {
   let state = messageReducer(initialState, { type: "loaded", room, messages: [at(1)] });
   state = messageReducer(state, { type: "failed", room });
   assert.equal(selectRoom(state, room).status, "ready");
+  assert.equal(selectRoom(state, room).isStale, true);
+  state = messageReducer(state, { type: "load", room });
+  assert.equal(selectRoom(state, room).isStale, false);
+});
+
+test("a refused room keeps no messages", () => {
+  let state = messageReducer(initialState, { type: "loaded", room, messages: [at(1)] });
+  state = messageReducer(state, { type: "refused", room });
+  assert.deepEqual(selectRoom(state, room).messages, []);
+  assert.equal(selectRoom(state, room).status, "refused");
 });
 
 test("attachments are recognised, and unsafe links ignored", () => {

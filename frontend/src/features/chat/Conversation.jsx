@@ -1,3 +1,5 @@
+import Alert from "../../components/ui/Alert";
+import Button from "../../components/ui/Button";
 import MembersOnly from "../access/MembersOnly";
 import HoldToView from "../content/HoldToView";
 import ProtectedContent from "../content/ProtectedContent";
@@ -15,6 +17,8 @@ export default function Conversation({
   isLocked,
   canPost,
   userId,
+  draft,
+  onDraftChange,
   onDelete,
   onAttach,
   onOpenAttachment,
@@ -41,9 +45,17 @@ export default function Conversation({
       aria-labelledby="channel-name"
       className={`min-h-0 min-w-0 flex-col ${className}`}
     >
-      <ConversationHeader name={channel.name} />
+      <ConversationHeader name={channel.name} note={channel.note} />
 
       <ConnectionBanner status={chat.status} onReconnect={chat.reconnect} />
+      {chat.isStale && chat.status === "connected" && (
+        <Alert tone="warning" className="m-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="flex-1">Couldn&apos;t load the latest messages.</span>
+          <Button variant="secondary" size="sm" onClick={chat.refresh}>
+            Try again
+          </Button>
+        </Alert>
+      )}
 
       <div className={`flex min-h-0 flex-1 flex-col ${showMarket ? "xl:flex-row-reverse" : ""}`}>
         {showMarket && (
@@ -68,8 +80,11 @@ export default function Conversation({
           </div>
           {!isLocked && canPost && (
             <Composer
+              key={channel.id}
               channelName={channel.name}
               disabled={!isConnected}
+              draft={draft}
+              onDraftChange={onDraftChange}
               onSend={chat.sendMessage}
               onAttach={onAttach}
             />

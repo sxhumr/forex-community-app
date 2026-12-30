@@ -7,27 +7,33 @@ import { MAX_MESSAGE_LENGTH } from "./message";
 const ACCEPTED_FILES = "image/jpeg,image/png,application/pdf";
 
 /**
- * `onSend` resolves to whether the message was confirmed. If not, the text goes
- * back in the box. `onAttach` is optional. Without it, the attach button is disabled.
+ * Mount with a `key` per channel. `onSend` resolves to null once sent, otherwise
+ * to the problem, and the text goes back in this channel's draft even if another
+ * channel is open by then. Without `onAttach`, the attach button is disabled.
+ * @param {{
+ *   draft: import("./useDrafts").Draft,
+ *   onDraftChange: (update: (draft: import("./useDrafts").Draft) => import("./useDrafts").Draft) => void,
+ *   onSend: (text: string) => Promise<string | null>,
+ * }} props
  */
-export default function Composer({ channelName, disabled, onSend, onAttach }) {
-  const [text, setText] = useState("");
+export default function Composer({ channelName, disabled, draft, onDraftChange, onSend, onAttach }) {
+  const { text, problem } = draft;
   const [isSending, setIsSending] = useState(false);
-  const [isUnconfirmed, setIsUnconfirmed] = useState(false);
   const fileRef = useRef(null);
 
   const send = async (event) => {
     event.preventDefault();
     const message = text.trim();
     if (disabled || isSending || !message) return;
-    setText("");
-    setIsUnconfirmed(false);
+    onDraftChange(() => ({ text: "", problem: null }));
     setIsSending(true);
-    const wasSent = await onSend(message);
+    const newProblem = await onSend(message);
     setIsSending(false);
-    if (wasSent) return;
-    setIsUnconfirmed(true);
-    setText((current) => (current ? `${message}\n${current}` : message));
+    if (!newProblem) return;
+    onDraftChange((current) => ({
+      text: current.text ? `${message}\n${current.text}` : message,
+      problem: newProblem,
+    }));
   };
 
   // Enter sends with a keyboard; on touch screens it adds a line
@@ -47,11 +53,7 @@ export default function Composer({ channelName, disabled, onSend, onAttach }) {
 
   return (
     <form onSubmit={send} className="shrink-0 border-t border-line bg-surface p-2 sm:p-3">
-      {isUnconfirmed && (
-        <Alert className="mx-auto mb-2 max-w-4xl">
-          Couldn&apos;t confirm that your message was sent. Check the chat before sending it again.
-        </Alert>
-      )}
+      {problem && <Alert className="mx-auto mb-2 max-w-4xl">{problem}</Alert>}
       <div className="mx-auto flex max-w-4xl items-end gap-2">
         <input
           ref={fileRef}
@@ -74,7 +76,10 @@ export default function Composer({ channelName, disabled, onSend, onAttach }) {
           rows={1}
           maxLength={MAX_MESSAGE_LENGTH}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            const { value } = e.target;
+            onDraftChange((current) => ({ ...current, text: value }));
+          }}
           onKeyDown={handleKeyDown}
           aria-label={`Message ${channelName}`}
           placeholder="Write a message"
